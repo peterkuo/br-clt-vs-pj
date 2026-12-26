@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="Brazil CLT vs PJ net annual take-home comparison — models 13º salário, +1/3 férias, 8% FGTS, VR/VA benefits, and Simples Nacional Anexo III (Fator R), Anexo V, or MEI.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="BR CLT vs PJ Comparison">
+  <meta property="og:description" content="Compare Brazil CLT (13º, +1/3 férias, FGTS, VR/VA) vs PJ (Simples Nacional Anexo III/V Fator R or MEI) net annual take-home offline.">
+  <title>BR CLT vs PJ Comparison</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./calc.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">BR CLT vs PJ</strong>
+          <span class="region-badge" data-text="regionBadge">Brazil · BR</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <span id="winnerPill" class="status-pill" data-winner="pj">PJ pays more</span>
+        <span id="meiWarnPill" class="warn-pill" hidden data-text="meiCapWarn">Exceeds MEI R$ 81,000/yr cap</span>
+      </div>
+
+      <div class="compare-grid">
+        <div class="compare-col" data-side="clt">
+          <span class="label" data-text="cltCardLabel">CLT Annual Net</span>
+          <output id="cltAnnualVal" class="hero-num" dir="ltr">R$ 0</output>
+          <span id="cltMonthlySub" class="sub-metric num" dir="ltr"></span>
+          <span id="cltFgtsSub" class="sub-metric muted num" dir="ltr"></span>
+        </div>
+        <div class="compare-col" data-side="pj">
+          <span class="label" data-text="pjCardLabel">PJ Annual Net</span>
+          <output id="pjAnnualVal" class="hero-num" dir="ltr">R$ 0</output>
+          <span id="pjMonthlySub" class="sub-metric num" dir="ltr"></span>
+          <span id="pjTaxSub" class="sub-metric muted num" dir="ltr"></span>
+        </div>
+      </div>
+
+      <div class="hero-foot">
+        <span id="breakEvenLine" class="break-even num">Break-even PJ invoice: R$ 0/mo</span>
+        <small id="breakEvenNote" class="muted" hidden></small>
+      </div>
+
+      <div class="action-row">
+        <button id="share" type="button" class="btn-primary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5 15.4 17.5M15.4 6.5 8.6 10.5"/></svg>
+          <span data-text="share">Share comparison</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="num-grid">
+        <div class="field">
+          <label for="cltGross" class="label" data-text="cltGrossLabel">CLT Monthly Gross (R$)</label>
+          <div class="stepper">
+            <button id="cltDown" type="button" aria-label="-500">−500</button>
+            <input id="cltGross" type="number" inputmode="numeric" min="0" max="200000" step="100" value="8000">
+            <button id="cltUp" type="button" aria-label="+500">+500</button>
+          </div>
+          <input id="cltRange" type="range" min="1621" max="40000" step="250" value="8000" aria-label="CLT Monthly Gross slider">
+        </div>
+
+        <div class="field">
+          <label for="pjGross" class="label" data-text="pjGrossLabel">PJ Monthly Invoice (R$)</label>
+          <div class="stepper">
+            <button id="pjDown" type="button" aria-label="-500">−500</button>
+            <input id="pjGross" type="number" inputmode="numeric" min="0" max="400000" step="100" value="12000">
+            <button id="pjUp" type="button" aria-label="+500">+500</button>
+          </div>
+          <input id="pjRange" type="range" min="1621" max="60000" step="250" value="12000" aria-label="PJ Monthly Invoice slider">
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="regimeLabel">PJ Tax Regime</span>
+        <div class="regime-grid" role="group">
+          <button type="button" class="seg-btn" data-regime="anexo3">
+            <strong data-text="regimeAnexo3">Anexo III · Fator R</strong>
+            <small data-text="regimeAnexo3Sub">28% pró-labore · 6%+</small>
+          </button>
+          <button type="button" class="seg-btn" data-regime="anexo5">
+            <strong data-text="regimeAnexo5">Anexo V</strong>
+            <small data-text="regimeAnexo5Sub">Min. wage · 15.5%+</small>
+          </button>
+          <button type="button" class="seg-btn" data-regime="mei">
+            <strong data-text="regimeMei">MEI Serviços</strong>
+            <small data-text="regimeMeiSub">R$ 86/mo · ≤81k/yr</small>
+          </button>
+        </div>
+      </div>
+
+      <div class="num-grid">
+        <div class="field">
+          <label for="benefits" class="label" data-text="benefitsLabel">CLT VR / VA / Health (R$/mo)</label>
+          <div class="stepper">
+            <button id="benDown" type="button" aria-label="-100">−100</button>
+            <input id="benefits" type="number" inputmode="numeric" min="0" max="50000" step="50" value="1200">
+            <button id="benUp" type="button" aria-label="+100">+100</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="pjCosts" class="label" data-text="pjCostsLabel">PJ Accounting / Costs (R$/mo)</label>
+          <div class="stepper">
+            <button id="costDown" type="button" aria-label="-50">−50</button>
+            <input id="pjCosts" type="number" inputmode="numeric" min="0" max="50000" step="50" value="200">
+            <button id="costUp" type="button" aria-label="+50">+50</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="fgtsModeLabel">FGTS (8% deposit)</span>
+        <div class="mode-row" role="group">
+          <button type="button" class="mode-btn" data-fgts="true" data-text="fgtsInclude">Include FGTS (+8% + 13º/férias)</button>
+          <button type="button" class="mode-btn" data-fgts="false" data-text="fgtsCashOnly">Cash take-home only</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card chart-card">
+      <div class="chart-head">
+        <h2 class="chart-title" data-text="chartTitle">Annual Gross vs Net Breakdown (BRL)</h2>
+        <div class="legend" dir="ltr">
+          <span class="leg-item"><i class="swatch swatch-net"></i><span data-text="legendNet">Net cash</span></span>
+          <span class="leg-item"><i class="swatch swatch-fgts"></i><span data-text="legendFgts">FGTS</span></span>
+          <span class="leg-item"><i class="swatch swatch-tax"></i><span data-text="legendTax">Tax &amp; costs</span></span>
+        </div>
+      </div>
+
+      <div class="svg-wrap">
+        <svg id="compareSvg" viewBox="0 0 640 164" role="img" aria-label="CLT vs PJ annual breakdown chart"></svg>
+      </div>
+
+      <div class="breakdown-grid">
+        <div class="bd-cell">
+          <span data-text="bdCltCash">CLT Cash (13º + 1/3 férias + VR)</span>
+          <strong id="bdCltCash" class="num accent-text" dir="ltr">R$ 0</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdCltTax">CLT INSS + IRRF</span>
+          <strong id="bdCltTax" class="num" dir="ltr">R$ 0</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdPjTax">PJ DAS + INSS/IRRF + Costs</span>
+          <strong id="bdPjTax" class="num" dir="ltr">R$ 0</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdBreakEven">Equivalent PJ / CLT Ratio</span>
+          <strong id="bdBreakEven" class="num" dir="ltr">—</strong>
+        </div>
+      </div>
+
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <section class="help-section">
+      <h3 data-text="taxYearHeading">Tax Table Year</h3>
+      <div class="rule-list" role="group">
+        <button type="button" class="rule-btn" data-tax-year="2026" data-text="taxYear2026">2026 (Lei 15.270)</button>
+        <button type="button" class="rule-btn" data-tax-year="2025" data-text="taxYear2025">2025 Baseline</button>
+      </div>
+      <p data-text="taxYearNote"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Country &amp; Disclaimer</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="br-clt-vs-pj.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=br-clt-vs-pj&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+</body>
+</html>

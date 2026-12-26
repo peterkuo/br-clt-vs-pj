@@ -1,0 +1,1829 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="Brazil CLT vs PJ net annual take-home comparison — models 13º salário, +1/3 férias, 8% FGTS, VR/VA benefits, and Simples Nacional Anexo III (Fator R), Anexo V, or MEI.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="BR CLT vs PJ Comparison">
+  <meta property="og:description" content="Compare Brazil CLT (13º, +1/3 férias, FGTS, VR/VA) vs PJ (Simples Nacional Anexo III/V Fator R or MEI) net annual take-home offline.">
+  <title>BR CLT vs PJ Comparison</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --ink: #252f28;
+  --muted: #5b665e;
+  --accent: #2f5746;
+  --accent-soft: #e6eee9;
+  --pj: #1f4e5f;
+  --pj-soft: #e4eef2;
+  --fgts: #b88424;
+  --warn: #9a5b13;
+  --warn-soft: #fbf2e1;
+  --danger: #a63429;
+  --danger-soft: #faeae8;
+  --line: #e2e0d5;
+  --soft: #ebe8dd;
+  --radius: 14px;
+  --tap-min: 44px;
+  font: 100%/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+* { box-sizing: border-box }
+
+/* Keep the backdrop full-bleed and the header below the upper blur. */
+:root { --top-gap: 40px }
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(40px, 6svh, 72px) }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 28px }
+}
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(14px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  justify-items: center;
+}
+
+main {
+  width: min(100%, 48rem);
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.title-row strong {
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.region-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+
+.ver-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 0.82rem;
+  color: var(--muted);
+  user-select: text;
+}
+
+.beta-tag { color: var(--muted); font-weight: 500 }
+.byline { color: var(--muted); opacity: 0.85 }
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+button, select, input[type="number"], #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  font: inherit;
+  border: 0;
+  border-radius: 11px;
+  background: var(--soft);
+  color: inherit;
+  padding: 8px 10px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+#language {
+  min-width: max(7.4rem, 112px);
+  max-width: none;
+  white-space: nowrap;
+  font-size: 0.94rem;
+}
+
+button:active { filter: brightness(0.92) }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.hero-card { gap: 10px }
+
+.hero-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.label {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.status-pill {
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: var(--pj-soft);
+  color: var(--pj);
+  font-variant-numeric: tabular-nums;
+}
+.status-pill[data-winner="clt"] { background: var(--accent-soft); color: var(--accent) }
+.status-pill[data-winner="tie"] { background: var(--soft); color: var(--ink) }
+
+.warn-pill {
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+.warn-pill[hidden] { display: none }
+
+.compare-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.compare-col {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.compare-col[data-active="true"] {
+  border-color: var(--accent);
+  background: #f2f6f3;
+}
+.compare-col[data-side="pj"][data-active="true"] {
+  border-color: var(--pj);
+  background: #eef4f6;
+}
+
+.hero-num {
+  font-size: clamp(1.42rem, 4.5vw, 2rem);
+  font-weight: 700;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.sub-metric {
+  font-size: 0.86rem;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.num { font-variant-numeric: tabular-nums }
+.muted { color: var(--muted); font-size: 0.8rem }
+.accent-text { color: var(--accent) }
+
+.hero-foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 0.9rem;
+}
+
+.break-even { font-weight: 600 }
+
+.field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.num-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.stepper {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: center;
+}
+
+.stepper button {
+  min-width: 52px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  background: var(--soft);
+}
+
+.stepper input[type="number"] {
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  cursor: text;
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+  min-height: 36px;
+}
+
+.regime-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.seg-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 8px 6px;
+  min-height: 52px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  text-align: center;
+}
+
+.seg-btn strong {
+  font-size: 0.88rem;
+  line-height: 1.2;
+}
+
+.seg-btn small {
+  font-size: 0.71rem;
+  color: var(--muted);
+  line-height: 1.2;
+}
+
+.seg-btn[aria-pressed="true"] {
+  background: var(--pj);
+  color: #fff;
+  border-color: var(--pj);
+}
+
+.seg-btn[aria-pressed="true"] small {
+  color: #dce9ee;
+}
+
+.mode-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.mode-btn {
+  font-size: 0.84rem;
+  font-weight: 600;
+  padding: 8px 10px;
+  min-height: 46px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  line-height: 1.25;
+}
+
+.mode-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.chart-title {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.legend {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.leg-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.swatch {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+}
+.swatch-net { background: var(--accent) }
+.swatch-fgts { background: var(--fgts) }
+.swatch-tax { background: #c5c1b4 }
+
+.svg-wrap {
+  width: 100%;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+#compareSvg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.breakdown-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.bd-cell {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 10px;
+  display: grid;
+  gap: 2px;
+}
+
+.bd-cell span {
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.bd-cell strong {
+  font-size: 0.9rem;
+}
+
+.action-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.btn-primary {
+  flex: 1 1 12rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-weight: 600;
+  background: var(--accent);
+  color: #fff;
+}
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  padding: 8px 14px;
+}
+
+.btn-ico {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+.disclaimer {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+@media (max-width: 600px) {
+  .compare-grid { grid-template-columns: 1fr }
+  .regime-grid { grid-template-columns: 1fr }
+  .mode-row { grid-template-columns: 1fr }
+  .num-grid { grid-template-columns: 1fr }
+  .breakdown-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+}
+
+/* Help dialog & template update/history/footer rules */
+dialog {
+  color: inherit;
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+dialog::backdrop { background: #262d294d }
+dialog form { display: flex; align-items: center; justify-content: space-between; gap: 10px }
+h2 { margin: 0 }
+h3 { margin: 1rem 0 .25rem; font-size: 1rem }
+p { margin-top: .25rem }
+
+.help-section {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.rule-list {
+  display: grid;
+  gap: 6px;
+  margin-block: 8px;
+}
+
+.rule-btn {
+  text-align: start;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.rule-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+#offline { display: block; margin-top: 1rem; text-align: center; text-decoration: none }
+footer { border-top: 1px solid #d3d3c9; margin-top: 1.5rem; padding-top: 1rem; font-size: .92rem }
+.footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: .25rem }
+.footer-links a { min-height: 44px; display: inline-flex; align-items: center }
+footer a, summary { color: var(--accent); cursor: pointer }
+pre { white-space: pre-wrap; overflow-wrap: anywhere }
+
+#update[hidden] { display: none }
+#update { max-width: 100%; padding: 8px 12px; border-radius: 10px; background: var(--soft); overflow-wrap: anywhere; margin-top: 12px }
+#update:disabled { opacity: .6 }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: .94rem }
+#offline { overflow-wrap: anywhere }
+
+#versions { margin-block: 1rem; border-block: 1px solid var(--line, #d3d3c9); overflow-wrap: anywhere }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer }
+#versions[open] { padding-bottom: 10px }
+#versions p { margin: 6px 0 12px; font-size: .94rem; line-height: 1.5 }
+.current-version { font-weight: 600 }
+#pastVersions { list-style: none; padding: 0; margin: 0 }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line, #d3d3c9); flex-wrap: wrap }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums }
+#pastVersions time { display: block; font-weight: 400; font-size: .85rem; color: var(--muted) }
+#pastVersions a, #allVersions { display: flex; align-items: center; justify-content: center; font: inherit; color: inherit; background: var(--soft); text-decoration: none; padding: 8px 12px; border-radius: 12px; min-width: 48px; min-height: 44px; text-align: center; touch-action: manipulation }
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100% }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer }
+#versions [hidden] { display: none }
+#versions :focus-visible { outline: 2px solid currentColor; outline-offset: -2px }
+#pastVersions a:active { opacity: .72 }
+
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: .92rem;
+  max-width: min(92vw, 26rem);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  box-shadow: 0 6px 20px #0003;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .18s ease;
+}
+#toast:popover-open, #toast.show { opacity: 1 }
+#toast.has-action { pointer-events: auto }
+#undoBtn[hidden] { display: none }
+#undoBtn {
+  min-width: auto;
+  min-height: 36px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">BR CLT vs PJ</strong>
+          <span class="region-badge" data-text="regionBadge">Brazil · BR</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <span id="winnerPill" class="status-pill" data-winner="pj">PJ pays more</span>
+        <span id="meiWarnPill" class="warn-pill" hidden data-text="meiCapWarn">Exceeds MEI R$ 81,000/yr cap</span>
+      </div>
+
+      <div class="compare-grid">
+        <div class="compare-col" data-side="clt">
+          <span class="label" data-text="cltCardLabel">CLT Annual Net</span>
+          <output id="cltAnnualVal" class="hero-num" dir="ltr">R$ 0</output>
+          <span id="cltMonthlySub" class="sub-metric num" dir="ltr"></span>
+          <span id="cltFgtsSub" class="sub-metric muted num" dir="ltr"></span>
+        </div>
+        <div class="compare-col" data-side="pj">
+          <span class="label" data-text="pjCardLabel">PJ Annual Net</span>
+          <output id="pjAnnualVal" class="hero-num" dir="ltr">R$ 0</output>
+          <span id="pjMonthlySub" class="sub-metric num" dir="ltr"></span>
+          <span id="pjTaxSub" class="sub-metric muted num" dir="ltr"></span>
+        </div>
+      </div>
+
+      <div class="hero-foot">
+        <span id="breakEvenLine" class="break-even num">Break-even PJ invoice: R$ 0/mo</span>
+        <small id="breakEvenNote" class="muted" hidden></small>
+      </div>
+
+      <div class="action-row">
+        <button id="share" type="button" class="btn-primary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5 15.4 17.5M15.4 6.5 8.6 10.5"/></svg>
+          <span data-text="share">Share comparison</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="num-grid">
+        <div class="field">
+          <label for="cltGross" class="label" data-text="cltGrossLabel">CLT Monthly Gross (R$)</label>
+          <div class="stepper">
+            <button id="cltDown" type="button" aria-label="-500">−500</button>
+            <input id="cltGross" type="number" inputmode="numeric" min="0" max="200000" step="100" value="8000">
+            <button id="cltUp" type="button" aria-label="+500">+500</button>
+          </div>
+          <input id="cltRange" type="range" min="1621" max="40000" step="250" value="8000" aria-label="CLT Monthly Gross slider">
+        </div>
+
+        <div class="field">
+          <label for="pjGross" class="label" data-text="pjGrossLabel">PJ Monthly Invoice (R$)</label>
+          <div class="stepper">
+            <button id="pjDown" type="button" aria-label="-500">−500</button>
+            <input id="pjGross" type="number" inputmode="numeric" min="0" max="400000" step="100" value="12000">
+            <button id="pjUp" type="button" aria-label="+500">+500</button>
+          </div>
+          <input id="pjRange" type="range" min="1621" max="60000" step="250" value="12000" aria-label="PJ Monthly Invoice slider">
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="regimeLabel">PJ Tax Regime</span>
+        <div class="regime-grid" role="group">
+          <button type="button" class="seg-btn" data-regime="anexo3">
+            <strong data-text="regimeAnexo3">Anexo III · Fator R</strong>
+            <small data-text="regimeAnexo3Sub">28% pró-labore · 6%+</small>
+          </button>
+          <button type="button" class="seg-btn" data-regime="anexo5">
+            <strong data-text="regimeAnexo5">Anexo V</strong>
+            <small data-text="regimeAnexo5Sub">Min. wage · 15.5%+</small>
+          </button>
+          <button type="button" class="seg-btn" data-regime="mei">
+            <strong data-text="regimeMei">MEI Serviços</strong>
+            <small data-text="regimeMeiSub">R$ 86/mo · ≤81k/yr</small>
+          </button>
+        </div>
+      </div>
+
+      <div class="num-grid">
+        <div class="field">
+          <label for="benefits" class="label" data-text="benefitsLabel">CLT VR / VA / Health (R$/mo)</label>
+          <div class="stepper">
+            <button id="benDown" type="button" aria-label="-100">−100</button>
+            <input id="benefits" type="number" inputmode="numeric" min="0" max="50000" step="50" value="1200">
+            <button id="benUp" type="button" aria-label="+100">+100</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="pjCosts" class="label" data-text="pjCostsLabel">PJ Accounting / Costs (R$/mo)</label>
+          <div class="stepper">
+            <button id="costDown" type="button" aria-label="-50">−50</button>
+            <input id="pjCosts" type="number" inputmode="numeric" min="0" max="50000" step="50" value="200">
+            <button id="costUp" type="button" aria-label="+50">+50</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="fgtsModeLabel">FGTS (8% deposit)</span>
+        <div class="mode-row" role="group">
+          <button type="button" class="mode-btn" data-fgts="true" data-text="fgtsInclude">Include FGTS (+8% + 13º/férias)</button>
+          <button type="button" class="mode-btn" data-fgts="false" data-text="fgtsCashOnly">Cash take-home only</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card chart-card">
+      <div class="chart-head">
+        <h2 class="chart-title" data-text="chartTitle">Annual Gross vs Net Breakdown (BRL)</h2>
+        <div class="legend" dir="ltr">
+          <span class="leg-item"><i class="swatch swatch-net"></i><span data-text="legendNet">Net cash</span></span>
+          <span class="leg-item"><i class="swatch swatch-fgts"></i><span data-text="legendFgts">FGTS</span></span>
+          <span class="leg-item"><i class="swatch swatch-tax"></i><span data-text="legendTax">Tax &amp; costs</span></span>
+        </div>
+      </div>
+
+      <div class="svg-wrap">
+        <svg id="compareSvg" viewBox="0 0 640 164" role="img" aria-label="CLT vs PJ annual breakdown chart"></svg>
+      </div>
+
+      <div class="breakdown-grid">
+        <div class="bd-cell">
+          <span data-text="bdCltCash">CLT Cash (13º + 1/3 férias + VR)</span>
+          <strong id="bdCltCash" class="num accent-text" dir="ltr">R$ 0</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdCltTax">CLT INSS + IRRF</span>
+          <strong id="bdCltTax" class="num" dir="ltr">R$ 0</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdPjTax">PJ DAS + INSS/IRRF + Costs</span>
+          <strong id="bdPjTax" class="num" dir="ltr">R$ 0</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdBreakEven">Equivalent PJ / CLT Ratio</span>
+          <strong id="bdBreakEven" class="num" dir="ltr">—</strong>
+        </div>
+      </div>
+
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <section class="help-section">
+      <h3 data-text="taxYearHeading">Tax Table Year</h3>
+      <div class="rule-list" role="group">
+        <button type="button" class="rule-btn" data-tax-year="2026" data-text="taxYear2026">2026 (Lei 15.270)</button>
+        <button type="button" class="rule-btn" data-tax-year="2025" data-text="taxYear2025">2025 Baseline</button>
+      </div>
+      <p data-text="taxYearNote"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Country &amp; Disclaimer</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <p data-text="fixedVersion"></p>
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=br-clt-vs-pj&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+// (A)-class Brazil-specific app: UI supports Portuguese (pt) + English (en).
+// Unsupported primary browser languages fall back to English per webapp-kit/languages.md.
+const messages = {
+  "en": {
+    "name": "English",
+    "appTitle": "BR CLT vs PJ",
+    "regionBadge": "Brazil · BR",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help & Rules",
+    "close": "Close",
+    "winnerPj": "PJ pays +{amount}/yr (+{pct}%)",
+    "winnerClt": "CLT pays +{amount}/yr (+{pct}%)",
+    "winnerTie": "Roughly equal take-home",
+    "cltCardLabel": "CLT Annual Net",
+    "pjCardLabel": "PJ Annual Net",
+    "monthlyAvg": "avg {amount}/mo",
+    "fgtsSubOn": "includes +{amount} FGTS (8%)",
+    "fgtsSubOff": "cash only (+{amount} FGTS excl.)",
+    "pjTaxSub": "effective tax {pct}% (DAS + INSS/IR)",
+    "breakEvenLine": "Break-even PJ invoice: {pj}/mo ({ratio}x CLT gross)",
+    "breakEvenFallbackNote": "Break-even solved in {regime} (exceeds R$ 81k/yr MEI cap)",
+    "meiCapWarn": "Exceeds MEI R$ 81,000/yr cap — Simples Nacional required",
+    "simplesCapWarn": "Exceeds Simples Nacional R$ 4.8M/yr cap",
+    "cltGrossLabel": "CLT Monthly Gross (R$)",
+    "pjGrossLabel": "PJ Monthly Invoice (R$)",
+    "regimeLabel": "PJ Tax Regime",
+    "regimeAnexo3": "Anexo III · Fator R",
+    "regimeAnexo3Sub": "28% pró-labore · 6%+",
+    "regimeAnexo5": "Anexo V",
+    "regimeAnexo5Sub": "Min. wage · 15.5%+",
+    "regimeMei": "MEI Serviços",
+    "regimeMeiSub": "R$ 86/mo · ≤81k/yr",
+    "benefitsLabel": "CLT VR / VA / Health (R$/mo)",
+    "pjCostsLabel": "PJ Accounting / Costs (R$/mo)",
+    "fgtsModeLabel": "FGTS (8% deposit)",
+    "fgtsInclude": "Include FGTS (+8% + 13º/férias)",
+    "fgtsCashOnly": "Cash take-home only",
+    "chartTitle": "Annual Gross vs Net Breakdown (BRL)",
+    "legendNet": "Net cash",
+    "legendFgts": "FGTS",
+    "legendTax": "Tax & costs",
+    "chartCltLabel": "CLT Total",
+    "chartPjLabel": "PJ Invoice",
+    "bdCltCash": "CLT Cash (13º + 1/3 férias + VR)",
+    "bdCltTax": "CLT INSS + IRRF",
+    "bdPjTax": "PJ DAS + INSS/IRRF + Costs",
+    "bdBreakEven": "Equivalent PJ / CLT Ratio",
+    "share": "Share comparison",
+    "shareCopied": "Comparison summary copied.",
+    "shareFailed": "Unable to share or copy summary.",
+    "reset": "Reset",
+    "resetDone": "Inputs reset.",
+    "undo": "Undo",
+    "disclaimerShort": "Local estimate only (Brazil 2025–2026 rules). Not official legal, tax, or accounting advice.",
+    "taxYearHeading": "Tax Table Year",
+    "taxYear2026": "2026 (Lei 15.270 IRPF exempt ≤ R$ 5k · INSS 2026)",
+    "taxYear2025": "2025 Baseline (INSS floor R$ 1,518 · classic IRPF)",
+    "taxYearNote": "Sources: Portaria MPS/MF nº 13/2026 (INSS floor R$ 1,621, ceiling R$ 8,475.55), Lei nº 15.270/2025 (IRPF exemption ≤ R$ 5,000 and phase-out to R$ 7,350), LC 123/2006 Simples Nacional Anexo III/V (28% Fator R, 11% INSS on pró-labore), and DAS MEI Serviços R$ 86.05/mo.",
+    "regionHeading": "Applicable Country & Disclaimer",
+    "regionNotice": "Built exclusively for Brazilian CLT vs PJ payroll & tax comparison (BR). Figures are computed locally on your device for planning reference only — not official legal, tax, or accounting advice. Consult a licensed Brazilian contador for formal tax filing.",
+    "moreApps": "More apps by TaiOne ↗",
+    "moreAppsAria": "More apps by TaiOne (opens in a new tab)",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "feedback": "Report issue / suggestion / wish",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "shareSummary": "BR CLT vs PJ ({year})\nCLT: {cltGross}/mo + {benefits} VR/VA → {cltNet}/yr\nPJ ({regime}): {pjGross}/mo → {pjNet}/yr\nResult: {winner}\nBreak-even PJ: {breakEven}/mo ({ratio}x CLT)"
+  },
+  "pt": {
+    "name": "Português",
+    "appTitle": "Comparador CLT vs PJ",
+    "regionBadge": "Brasil · BR",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ajuda e Regras",
+    "close": "Fechar",
+    "winnerPj": "PJ rende +{amount}/ano (+{pct}%)",
+    "winnerClt": "CLT rende +{amount}/ano (+{pct}%)",
+    "winnerTie": "Líquido anual praticamente empatado",
+    "cltCardLabel": "Líquido Anual CLT",
+    "pjCardLabel": "Líquido Anual PJ",
+    "monthlyAvg": "média {amount}/mês",
+    "fgtsSubOn": "inclui +{amount} de FGTS (8%)",
+    "fgtsSubOff": "só dinheiro (+{amount} FGTS fora)",
+    "pjTaxSub": "carga efetiva {pct}% (DAS + INSS/IR)",
+    "breakEvenLine": "PJ equivalente ao CLT: {pj}/mês ({ratio}x bruto CLT)",
+    "breakEvenFallbackNote": "Equilíbrio calculado no {regime} (excede teto MEI R$ 81 mil/ano)",
+    "meiCapWarn": "Excede teto MEI de R$ 81.000/ano — exige Simples Nacional",
+    "simplesCapWarn": "Excede limite de R$ 4,8 mi/ano do Simples Nacional",
+    "cltGrossLabel": "Salário Bruto CLT (R$/mês)",
+    "pjGrossLabel": "Faturamento PJ (R$/mês)",
+    "regimeLabel": "Regime Tributário PJ",
+    "regimeAnexo3": "Anexo III · Fator R",
+    "regimeAnexo3Sub": "28% pró-labore · 6%+",
+    "regimeAnexo5": "Anexo V",
+    "regimeAnexo5Sub": "1 salário mín. · 15,5%+",
+    "regimeMei": "MEI Serviços",
+    "regimeMeiSub": "R$ 86/mês · ≤81 mil/ano",
+    "benefitsLabel": "Benefícios CLT VR / VA / Saúde (R$/mês)",
+    "pjCostsLabel": "Contabilidade / Custos PJ (R$/mês)",
+    "fgtsModeLabel": "FGTS (depósito 8%)",
+    "fgtsInclude": "Incluir FGTS (+8% + 13º/férias)",
+    "fgtsCashOnly": "Apenas líquido no bolso",
+    "chartTitle": "Composição Anual: Bruto vs Líquido (BRL)",
+    "legendNet": "Líquido",
+    "legendFgts": "FGTS",
+    "legendTax": "Impostos e custos",
+    "chartCltLabel": "Total CLT",
+    "chartPjLabel": "Faturamento PJ",
+    "bdCltCash": "CLT Dinheiro (13º + 1/3 férias + VR)",
+    "bdCltTax": "CLT INSS + IRRF",
+    "bdPjTax": "PJ DAS + INSS/IRRF + Custos",
+    "bdBreakEven": "Fator de Equivalência PJ / CLT",
+    "share": "Compartilhar comparativo",
+    "shareCopied": "Resumo copiado.",
+    "shareFailed": "Não foi possível compartilhar ou copiar o resumo.",
+    "reset": "Limpar",
+    "resetDone": "Valores restaurados.",
+    "undo": "Desfazer",
+    "disclaimerShort": "Apenas estimativa local (regras Brasil 2025–2026). Não constitui aconselhamento jurídico, fiscal ou contábil.",
+    "taxYearHeading": "Ano das Tabelas Tributárias",
+    "taxYear2026": "2026 (Lei 15.270 isenção IRPF ≤ R$ 5 mil · INSS 2026)",
+    "taxYear2025": "2025 Base (Piso INSS R$ 1.518 · IRPF anterior)",
+    "taxYearNote": "Fontes: Portaria MPS/MF nº 13/2026 (piso INSS R$ 1.621, teto R$ 8.475,55), Lei nº 15.270/2025 (isenção IRPF ≤ R$ 5.000 e redução gradual até R$ 7.350), LC 123/2006 Simples Nacional Anexos III/V (Fator R 28%, INSS 11% sobre pró-labore) e DAS MEI Serviços R$ 86,05/mês.",
+    "regionHeading": "País Aplicável e Isenção de Responsabilidade",
+    "regionNotice": "Desenvolvido exclusivamente para comparação trabalhista e tributária no Brasil (BR). Todos os cálculos rodam localmente no seu dispositivo apenas para referência — não substituem parecer jurídico, tributário ou de contador habilitado.",
+    "moreApps": "Mais apps de TaiOne ↗",
+    "moreAppsAria": "Mais apps de TaiOne (abre em uma nova aba)",
+    "pastTitle": "Histórico de versões",
+    "pastCurrent": "Versão atual",
+    "pastHint": "Abra uma versão fixa em outra aba com configurações separadas ou baixe o arquivo HTML. A versão atual não muda.",
+    "openPast": "Abrir",
+    "savePast": "Baixar",
+    "pastAll": "Ver todas as versões",
+    "pastLoading": "Carregando…",
+    "pastEmpty": "Não há versões anteriores disponíveis.",
+    "pastUnavailable": "Confira a conexão e abra o histórico novamente.",
+    "installApple": "No Safari, toque em Compartilhar → Adicionar à Tela de Início → Adicionar.",
+    "installAndroid": "No Chrome, abra o menu ⋮, escolha Instalar ou Adicionar à tela inicial e siga as instruções.",
+    "download": "Baixar HTML para uso offline",
+    "browserUpdates": "O navegador procura atualizações ao abrir a página.",
+    "updates": "Para atualizar o aplicativo instalado, toque em “Verificar e instalar atualizações”. A nova versão será usada na próxima abertura.",
+    "downloadHelp": "Salva a versão atual como HTML offline. O download não atualiza o aplicativo instalado. Baixe o arquivo novamente após atualizar.",
+    "fixedVersion": "O arquivo HTML não se atualiza sozinho, mesmo com internet. Baixe-o novamente para obter uma versão mais recente.",
+    "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.",
+    "feedback": "Relatar problema / sugestão / ideia",
+    "checkUpdate": "Verificar e instalar atualizações",
+    "checking": "Verificando…",
+    "latest": "Você já tem a versão mais recente.",
+    "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
+    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente.",
+    "shareSummary": "CLT vs PJ Brasil ({year})\nCLT: {cltGross}/mês + {benefits} benefícios → {cltNet}/ano\nPJ ({regime}): {pjGross}/mês → {pjNet}/ano\nResultado: {winner}\nPJ equivalente: {breakEven}/mês ({ratio}x CLT)"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base] = String(tag).toLowerCase().replaceAll('_', '-').split('-');
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// Brazil CLT vs PJ take-home calculation engine (2025 & 2026 official constants).
+// All monetary values are in BRL (R$).
+
+const TAX_MODELS = Object.freeze({
+  '2026': Object.freeze({
+    year: '2026',
+    minWage: 1621.00,
+    inssCeiling: 8475.55,
+    inssBands: [
+      { upTo: 1621.00, rate: 0.075 },
+      { upTo: 2902.84, rate: 0.09 },
+      { upTo: 4354.27, rate: 0.12 },
+      { upTo: 8475.55, rate: 0.14 }
+    ],
+    irpfExempt: 2428.80,
+    irpfSimplified: 607.20,
+    irpfBands: [
+      { upTo: 2428.80, rate: 0, ded: 0 },
+      { upTo: 2826.65, rate: 0.075, ded: 182.16 },
+      { upTo: 3751.05, rate: 0.15, ded: 394.16 },
+      { upTo: 4664.68, rate: 0.225, ded: 675.49 },
+      { upTo: Infinity, rate: 0.275, ded: 908.73 }
+    ],
+    // Lei 15.270/2025 monthly IRPF reducer (exempt up to R$ 5,000, phase-out up to R$ 7,350).
+    hasLei15270: true,
+    dasMeiServicos: 86.05
+  }),
+  '2025': Object.freeze({
+    year: '2025',
+    minWage: 1518.00,
+    inssCeiling: 8157.41,
+    inssBands: [
+      { upTo: 1518.00, rate: 0.075 },
+      { upTo: 2793.88, rate: 0.09 },
+      { upTo: 4190.83, rate: 0.12 },
+      { upTo: 8157.41, rate: 0.14 }
+    ],
+    irpfExempt: 2259.20,
+    irpfSimplified: 564.80,
+    irpfBands: [
+      { upTo: 2259.20, rate: 0, ded: 0 },
+      { upTo: 2826.65, rate: 0.075, ded: 169.44 },
+      { upTo: 3751.05, rate: 0.15, ded: 381.44 },
+      { upTo: 4664.68, rate: 0.225, ded: 662.77 },
+      { upTo: Infinity, rate: 0.275, ded: 896.00 }
+    ],
+    hasLei15270: false,
+    dasMeiServicos: 80.90
+  })
+});
+
+// LC 123/2006 Simples Nacional brackets (RBT12 = trailing 12-month revenue).
+const SIMPLES_ANEXO_III = [
+  { upTo: 180000, rate: 0.06, ded: 0 },
+  { upTo: 360000, rate: 0.112, ded: 9360 },
+  { upTo: 720000, rate: 0.135, ded: 17640 },
+  { upTo: 1800000, rate: 0.16, ded: 35640 },
+  { upTo: 3600000, rate: 0.21, ded: 125640 },
+  { upTo: 4800000, rate: 0.33, ded: 648000 }
+];
+
+const SIMPLES_ANEXO_V = [
+  { upTo: 180000, rate: 0.155, ded: 0 },
+  { upTo: 360000, rate: 0.18, ded: 4500 },
+  { upTo: 720000, rate: 0.195, ded: 9900 },
+  { upTo: 1800000, rate: 0.205, ded: 17100 },
+  { upTo: 3600000, rate: 0.23, ded: 62100 },
+  { upTo: 4800000, rate: 0.305, ded: 540000 }
+];
+
+const MEI_ANNUAL_CAP = 81000;
+const SIMPLES_ANNUAL_CAP = 4800000;
+const PJ_REGIMES = Object.freeze(['anexo3', 'anexo5', 'mei']);
+
+const DEFAULT_CONFIG = Object.freeze({
+  cltMonthly: 8000,
+  benefitsMonthly: 1200,
+  pjMonthly: 12000,
+  pjCostsMonthly: 200,
+  pjRegime: 'anexo3',
+  includeFgts: true,
+  taxYear: '2026'
+});
+
+function clampNumber(val, min, max, fallback) {
+  const n = Number(val);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(max, Math.max(min, n));
+}
+
+function normalizeConfig(input = {}) {
+  const taxYear = input.taxYear === '2025' ? '2025' : '2026';
+  const pjRegime = PJ_REGIMES.includes(input.pjRegime) ? input.pjRegime : 'anexo3';
+  const cltMonthly = Math.round(clampNumber(input.cltMonthly, 0, 200000, DEFAULT_CONFIG.cltMonthly));
+  const benefitsMonthly = Math.round(clampNumber(input.benefitsMonthly, 0, 50000, DEFAULT_CONFIG.benefitsMonthly));
+  const pjMonthly = Math.round(clampNumber(input.pjMonthly, 0, 400000, DEFAULT_CONFIG.pjMonthly));
+  const pjCostsMonthly = Math.round(clampNumber(input.pjCostsMonthly, 0, 50000, DEFAULT_CONFIG.pjCostsMonthly));
+  const includeFgts = typeof input.includeFgts === 'boolean' ? input.includeFgts : true;
+  return { cltMonthly, benefitsMonthly, pjMonthly, pjCostsMonthly, pjRegime, includeFgts, taxYear };
+}
+
+function roundCents(v) {
+  return Math.round(v * 100) / 100;
+}
+
+function computeInssClt(grossMonthly, taxYear = '2026') {
+  const model = TAX_MODELS[taxYear] || TAX_MODELS['2026'];
+  const g = Math.max(0, Number(grossMonthly) || 0);
+  if (g === 0) return 0;
+  const capped = Math.min(g, model.inssCeiling);
+  let prev = 0;
+  let total = 0;
+  for (const band of model.inssBands) {
+    if (capped <= prev) break;
+    const slice = Math.min(capped, band.upTo) - prev;
+    total += slice * band.rate;
+    prev = band.upTo;
+  }
+  return roundCents(total);
+}
+
+function computeIrrf(grossMonthly, inssPaid = 0, taxYear = '2026') {
+  const model = TAX_MODELS[taxYear] || TAX_MODELS['2026'];
+  const g = Math.max(0, Number(grossMonthly) || 0);
+  if (g === 0) return 0;
+  const legalOrSimplified = Math.max(Math.max(0, Number(inssPaid) || 0), model.irpfSimplified);
+  const base = Math.max(0, g - legalOrSimplified);
+  let rawTax = 0;
+  for (const band of model.irpfBands) {
+    if (base <= band.upTo) {
+      rawTax = Math.max(0, base * band.rate - band.ded);
+      break;
+    }
+  }
+  if (!model.hasLei15270 || rawTax <= 0) return roundCents(rawTax);
+
+  let reducer = 0;
+  if (g <= 5000) {
+    reducer = Math.min(rawTax, 312.89);
+  } else if (g <= 7350) {
+    reducer = Math.max(0, 978.62 - 0.133145 * g);
+  }
+  return roundCents(Math.max(0, rawTax - reducer));
+}
+
+function computeNetCltPayment(grossPayment, taxYear = '2026') {
+  const g = Math.max(0, Number(grossPayment) || 0);
+  if (g === 0) return { gross: 0, inss: 0, irrf: 0, net: 0 };
+  const inss = computeInssClt(g, taxYear);
+  const irrf = computeIrrf(g, inss, taxYear);
+  const net = roundCents(Math.max(0, g - inss - irrf));
+  return { gross: g, inss, irrf, net };
+}
+
+function evaluateClt({ cltMonthly, benefitsMonthly = 0, includeFgts = true, taxYear = '2026' }) {
+  const gross = Math.max(0, Number(cltMonthly) || 0);
+  const benefits = Math.max(0, Number(benefitsMonthly) || 0);
+
+  const regular = computeNetCltPayment(gross, taxYear);
+  const vacation = computeNetCltPayment(gross * (4 / 3), taxYear);
+  const thirteenth = computeNetCltPayment(gross, taxYear);
+
+  const annualSalaryGross = roundCents(gross * (13 + 1 / 3));
+  const annualBenefits = roundCents(benefits * 12);
+  const annualInss = roundCents(regular.inss * 11 + vacation.inss + thirteenth.inss);
+  const annualIrrf = roundCents(regular.irrf * 11 + vacation.irrf + thirteenth.irrf);
+  const annualCashNet = roundCents(regular.net * 11 + vacation.net + thirteenth.net + annualBenefits);
+  const annualFgts = roundCents(gross * 0.08 * (13 + 1 / 3));
+  const annualEffective = roundCents(annualCashNet + (includeFgts ? annualFgts : 0));
+
+  return {
+    cltMonthly: gross,
+    benefitsMonthly: benefits,
+    regularMonth: regular,
+    vacationMonth: vacation,
+    thirteenthMonth: thirteenth,
+    annualSalaryGross,
+    annualBenefits,
+    annualInss,
+    annualIrrf,
+    annualTaxes: roundCents(annualInss + annualIrrf),
+    annualCashNet,
+    annualFgts,
+    annualEffective,
+    monthlyAvgCash: roundCents(annualCashNet / 12),
+    monthlyAvgEffective: roundCents(annualEffective / 12)
+  };
+}
+
+function simplesEffectiveRate(rbt12, table) {
+  if (rbt12 <= 0) return table[0].rate;
+  const cappedRbt = Math.min(rbt12, SIMPLES_ANNUAL_CAP);
+  let row = table[table.length - 1];
+  for (const band of table) {
+    if (cappedRbt <= band.upTo) {
+      row = band;
+      break;
+    }
+  }
+  return Math.max(0, (cappedRbt * row.rate - row.ded) / cappedRbt);
+}
+
+function evaluatePj({ pjMonthly, pjRegime = 'anexo3', pjCostsMonthly = 0, taxYear = '2026' }) {
+  const model = TAX_MODELS[taxYear] || TAX_MODELS['2026'];
+  const gross = Math.max(0, Number(pjMonthly) || 0);
+  const costs = Math.max(0, Number(pjCostsMonthly) || 0);
+  const rbt12 = roundCents(gross * 12);
+
+  if (gross === 0) {
+    return {
+      pjMonthly: 0,
+      pjRegime,
+      rbt12: 0,
+      effectiveDasRate: 0,
+      proLaboreMonthly: 0,
+      dasMonthly: 0,
+      proLaboreInssMonthly: 0,
+      proLaboreIrrfMonthly: 0,
+      pjCostsMonthly: 0,
+      monthlyNet: 0,
+      annualGross: 0,
+      annualDas: 0,
+      annualPayrollTax: 0,
+      annualCosts: 0,
+      annualTotalDeductions: 0,
+      annualNet: 0,
+      overMeiCap: false,
+      overSimplesCap: false
+    };
+  }
+
+  let effectiveDasRate = 0;
+  let dasMonthly = 0;
+  let proLaboreMonthly = 0;
+  let proLaboreInssMonthly = 0;
+  let proLaboreIrrfMonthly = 0;
+  let overMeiCap = false;
+  let overSimplesCap = false;
+
+  if (pjRegime === 'mei') {
+    dasMonthly = model.dasMeiServicos;
+    effectiveDasRate = dasMonthly / gross;
+    overMeiCap = rbt12 > MEI_ANNUAL_CAP;
+  } else {
+    const table = pjRegime === 'anexo5' ? SIMPLES_ANEXO_V : SIMPLES_ANEXO_III;
+    effectiveDasRate = simplesEffectiveRate(rbt12, table);
+    dasMonthly = roundCents(gross * effectiveDasRate);
+    overSimplesCap = rbt12 > SIMPLES_ANNUAL_CAP;
+    const minProLabore = Math.min(gross, model.minWage);
+    proLaboreMonthly = pjRegime === 'anexo3'
+      ? roundCents(Math.min(gross, Math.max(minProLabore, gross * 0.28)))
+      : roundCents(minProLabore);
+    // Individual contributor (sócio pró-labore) pays 11% INSS up to INSS ceiling.
+    proLaboreInssMonthly = roundCents(Math.min(proLaboreMonthly, model.inssCeiling) * 0.11);
+    proLaboreIrrfMonthly = computeIrrf(proLaboreMonthly, proLaboreInssMonthly, taxYear);
+  }
+
+  const monthlyNet = roundCents(Math.max(0, gross - dasMonthly - proLaboreInssMonthly - proLaboreIrrfMonthly - costs));
+  const annualDas = roundCents(dasMonthly * 12);
+  const annualPayrollTax = roundCents((proLaboreInssMonthly + proLaboreIrrfMonthly) * 12);
+  const annualCosts = roundCents(costs * 12);
+  const annualTotalDeductions = roundCents(annualDas + annualPayrollTax + annualCosts);
+  const annualNet = roundCents(monthlyNet * 12);
+
+  return {
+    pjMonthly: gross,
+    pjRegime,
+    rbt12,
+    effectiveDasRate,
+    proLaboreMonthly,
+    dasMonthly,
+    proLaboreInssMonthly,
+    proLaboreIrrfMonthly,
+    pjCostsMonthly: costs,
+    monthlyNet,
+    annualGross: rbt12,
+    annualDas,
+    annualPayrollTax,
+    annualCosts,
+    annualTotalDeductions,
+    annualNet,
+    overMeiCap,
+    overSimplesCap
+  };
+}
+
+function findBreakEvenPjMonthly(targetAnnualNet, { pjRegime = 'anexo3', pjCostsMonthly = 0, taxYear = '2026' }) {
+  if (targetAnnualNet <= 0) return { amount: 0, regimeUsed: pjRegime };
+  let regimeUsed = pjRegime;
+  // If MEI cannot legally reach target within R$ 81,000/yr cap, solve break-even under Anexo III (Fator R).
+  if (pjRegime === 'mei') {
+    const maxMei = evaluatePj({ pjMonthly: MEI_ANNUAL_CAP / 12, pjRegime: 'mei', pjCostsMonthly, taxYear });
+    if (maxMei.annualNet < targetAnnualNet) regimeUsed = 'anexo3';
+  }
+  let lo = 0;
+  let hi = 350000;
+  for (let i = 0; i < 40; i++) {
+    const mid = (lo + hi) / 2;
+    const res = evaluatePj({ pjMonthly: mid, pjRegime: regimeUsed, pjCostsMonthly, taxYear });
+    if (res.annualNet >= targetAnnualNet) hi = mid;
+    else lo = mid;
+  }
+  return { amount: Math.ceil(hi), regimeUsed };
+}
+
+function compareCltVsPj(input = {}) {
+  const config = normalizeConfig(input);
+  const clt = evaluateClt(config);
+  const pj = evaluatePj(config);
+
+  const annualDiff = roundCents(pj.annualNet - clt.annualEffective);
+  const monthlyDiff = roundCents(annualDiff / 12);
+  let winner = 'tie';
+  if (annualDiff > 10) winner = 'pj';
+  else if (annualDiff < -10) winner = 'clt';
+
+  const basePct = clt.annualEffective > 0 ? Math.abs(annualDiff / clt.annualEffective) * 100 : 0;
+  const breakEven = findBreakEvenPjMonthly(clt.annualEffective, config);
+  const equivalentRatio = config.cltMonthly > 0 ? breakEven.amount / config.cltMonthly : 0;
+
+  return {
+    config,
+    clt,
+    pj,
+    annualDiff,
+    monthlyDiff,
+    absAnnualDiff: Math.abs(annualDiff),
+    absMonthlyDiff: Math.abs(monthlyDiff),
+    diffPct: roundCents(basePct),
+    winner,
+    breakEvenPjMonthly: breakEven.amount,
+    breakEvenRegime: breakEven.regimeUsed,
+    equivalentRatio: roundCents(equivalentRatio)
+  };
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = {
+    TAX_MODELS,
+    MEI_ANNUAL_CAP,
+    SIMPLES_ANNUAL_CAP,
+    DEFAULT_CONFIG,
+    normalizeConfig,
+    computeInssClt,
+    computeIrrf,
+    evaluateClt,
+    evaluatePj,
+    findBreakEvenPjMonthly,
+    compareCltVsPj
+  };
+}
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const storageKey = 'br-clt-vs-pj.language';
+const stateKey = 'br-clt-vs-pj.state.v1';
+const language = el('language');
+const dialog = document.querySelector('dialog');
+const toast = el('toast');
+const toastText = el('toastText');
+const undoBtn = el('undoBtn');
+
+let state = loadState();
+let lastUndoSnapshot = null;
+let toastTimer = 0;
+
+function showToast(message, options = {}) {
+  if (!toast || !toastText) return;
+  const durationMs = options.durationMs ?? 1800;
+  clearTimeout(toastTimer);
+  toastText.textContent = String(message ?? '');
+  if (options.canUndo && undoBtn) {
+    undoBtn.hidden = false;
+    toast.classList.add('has-action');
+  } else if (undoBtn) {
+    undoBtn.hidden = true;
+    toast.classList.remove('has-action');
+  }
+  if (typeof toast.showPopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    try { toast.showPopover(); } catch {}
+  }
+  toast.classList.add('show');
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('show', 'has-action');
+    if (undoBtn) undoBtn.hidden = true;
+    if (typeof toast.hidePopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    }
+  }, durationMs);
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(stateKey);
+    if (!raw) return normalizeConfig(DEFAULT_CONFIG);
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return normalizeConfig(DEFAULT_CONFIG);
+    return normalizeConfig(parsed);
+  } catch {
+    return normalizeConfig(DEFAULT_CONFIG);
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(stateKey, JSON.stringify({ ...state, schemaVersion: 1 }));
+  } catch {
+    // Ignore storage quota or private mode restrictions cleanly.
+  }
+}
+
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem(storageKey)); } catch {}
+el('version').textContent = RELEASE;
+language.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+function currentLang() {
+  return choice || detectLanguage(navigator.languages, navigator.language);
+}
+
+function formatBrl(amount, decimals = 0) {
+  const code = currentLang();
+  const locale = code === 'pt' ? 'pt-BR' : 'en-US';
+  return 'R$ ' + Number(amount).toLocaleString(locale, {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals
+  });
+}
+
+function formatCompactBrl(amount) {
+  const v = Math.round(amount);
+  if (v >= 1000000) return 'R$ ' + (v / 1000000).toFixed(2) + 'M';
+  if (v >= 10000) return 'R$ ' + Math.round(v / 1000) + 'k';
+  return formatBrl(v);
+}
+
+function translate() {
+  const code = currentLang();
+  const t = messages[code];
+  document.documentElement.lang = code;
+  document.documentElement.dir = 'ltr';
+  document.title = t.appTitle;
+  el('appTitle').textContent = t.appTitle;
+  language.options[0].textContent = t.auto;
+  language.value = choice || 'auto';
+  for (const id of ['language', 'help', 'close']) {
+    const node = el(id);
+    if (node) node.setAttribute('aria-label', t[id]);
+  }
+  const moreApps = el('moreApps');
+  if (moreApps) moreApps.setAttribute('aria-label', t.moreAppsAria);
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    if (Object.hasOwn(t, key)) node.textContent = t[key];
+  }
+  const fb = el('feedback');
+  if (fb) {
+    const ver = typeof RELEASE === 'string' ? RELEASE : '';
+    const params = new URLSearchParams({ app: 'br-clt-vs-pj', v: ver, lang: code });
+    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  }
+  render();
+}
+
+language.onchange = () => {
+  choice = matchLanguage(language.value);
+  try {
+    if (choice) localStorage.setItem(storageKey, choice);
+    else localStorage.removeItem(storageKey);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
+  }
+  translate();
+};
+
+window.addEventListener('languagechange', () => { if (!choice) translate(); });
+el('help').onclick = () => dialog.showModal();
+
+function svgEl(tag, attrs = {}, text = '') {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+  if (text) node.textContent = text;
+  return node;
+}
+
+function renderChart(result) {
+  const svg = el('compareSvg');
+  if (!svg) return;
+  const code = currentLang();
+  const t = messages[code];
+  const W = 640;
+  const H = 164;
+  const pad = { top: 20, right: 20, bottom: 24, left: 108 };
+  const plotW = W - pad.left - pad.right;
+
+  const { clt, pj, config } = result;
+  const cltGrossTotal = clt.annualSalaryGross + clt.annualBenefits + (config.includeFgts ? clt.annualFgts : 0);
+  const maxVal = Math.max(10000, cltGrossTotal, pj.annualGross);
+
+  const wOf = val => Math.max(0, (val / maxVal) * plotW);
+  const nodes = [];
+
+  // Subtle vertical axis ticks (0%, 50%, 100%)
+  for (const frac of [0, 0.5, 1]) {
+    const x = pad.left + frac * plotW;
+    nodes.push(svgEl('line', {
+      x1: x, y1: pad.top - 4, x2: x, y2: H - pad.bottom,
+      stroke: '#e2e0d5', 'stroke-width': 1
+    }));
+    nodes.push(svgEl('text', {
+      x, y: H - 7,
+      'text-anchor': frac === 1 ? 'end' : frac === 0 ? 'start' : 'middle',
+      fill: '#5b665e', 'font-size': 11
+    }, formatCompactBrl(maxVal * frac)));
+  }
+
+  const rows = [
+    {
+      y: 34,
+      label: t.chartCltLabel,
+      total: clt.annualEffective,
+      segments: [
+        { val: clt.annualCashNet, fill: '#2f5746' },
+        { val: config.includeFgts ? clt.annualFgts : 0, fill: '#b88424' },
+        { val: clt.annualTaxes, fill: '#c5c1b4' }
+      ]
+    },
+    {
+      y: 92,
+      label: t.chartPjLabel,
+      total: pj.annualNet,
+      segments: [
+        { val: pj.annualNet, fill: '#1f4e5f' },
+        { val: pj.annualTotalDeductions, fill: '#c5c1b4' }
+      ]
+    }
+  ];
+
+  const barH = 30;
+  for (const row of rows) {
+    nodes.push(svgEl('text', {
+      x: pad.left - 10, y: row.y + barH / 2 + 4,
+      'text-anchor': 'end', fill: '#252f28', 'font-size': 12.5, 'font-weight': 600
+    }, row.label));
+
+    let curX = pad.left;
+    for (const seg of row.segments) {
+      const segW = wOf(seg.val);
+      if (segW < 0.5) continue;
+      nodes.push(svgEl('rect', {
+        x: curX, y: row.y, width: segW, height: barH, rx: 3,
+        fill: seg.fill
+      }));
+      curX += segW;
+    }
+
+    // Net total callout right next to net segment or end of bar
+    const netText = formatCompactBrl(row.total);
+    const labelX = Math.min(W - pad.right - 2, curX + 6);
+    const inside = curX > pad.left + plotW * 0.84;
+    nodes.push(svgEl('text', {
+      x: inside ? curX - 6 : labelX,
+      y: row.y + barH / 2 + 4,
+      'text-anchor': inside ? 'end' : 'start',
+      fill: inside ? '#252f28' : '#252f28',
+      'font-size': 11.5, 'font-weight': 700
+    }, netText));
+  }
+
+  svg.replaceChildren(...nodes);
+}
+
+function regimeLabel(regime, t) {
+  if (regime === 'anexo5') return t.regimeAnexo5;
+  if (regime === 'mei') return t.regimeMei;
+  return t.regimeAnexo3;
+}
+
+function render() {
+  const code = currentLang();
+  const t = messages[code];
+  const result = compareCltVsPj(state);
+  state = result.config;
+
+  const { clt, pj } = result;
+  const winnerPill = el('winnerPill');
+  winnerPill.dataset.winner = result.winner;
+  if (result.winner === 'pj') {
+    winnerPill.textContent = t.winnerPj
+      .replace('{amount}', formatBrl(result.absAnnualDiff))
+      .replace('{pct}', result.diffPct.toFixed(1));
+  } else if (result.winner === 'clt') {
+    winnerPill.textContent = t.winnerClt
+      .replace('{amount}', formatBrl(result.absAnnualDiff))
+      .replace('{pct}', result.diffPct.toFixed(1));
+  } else {
+    winnerPill.textContent = t.winnerTie;
+  }
+
+  const warnPill = el('meiWarnPill');
+  if (pj.overMeiCap) {
+    warnPill.textContent = t.meiCapWarn;
+    warnPill.hidden = false;
+  } else if (pj.overSimplesCap) {
+    warnPill.textContent = t.simplesCapWarn;
+    warnPill.hidden = false;
+  } else {
+    warnPill.hidden = true;
+  }
+
+  const cltCol = document.querySelector('[data-side="clt"]');
+  const pjCol = document.querySelector('[data-side="pj"]');
+  if (cltCol) cltCol.dataset.active = String(result.winner === 'clt');
+  if (pjCol) pjCol.dataset.active = String(result.winner === 'pj');
+
+  el('cltAnnualVal').textContent = formatBrl(clt.annualEffective);
+  el('cltMonthlySub').textContent = t.monthlyAvg.replace('{amount}', formatBrl(clt.monthlyAvgEffective));
+  el('cltFgtsSub').textContent = (state.includeFgts ? t.fgtsSubOn : t.fgtsSubOff)
+    .replace('{amount}', formatBrl(clt.annualFgts));
+
+  el('pjAnnualVal').textContent = formatBrl(pj.annualNet);
+  el('pjMonthlySub').textContent = t.monthlyAvg.replace('{amount}', formatBrl(pj.monthlyNet));
+  const pjEffTaxPct = pj.annualGross > 0
+    ? (((pj.annualDas + pj.annualPayrollTax) / pj.annualGross) * 100).toFixed(1)
+    : '0.0';
+  el('pjTaxSub').textContent = t.pjTaxSub.replace('{pct}', pjEffTaxPct);
+
+  el('breakEvenLine').textContent = t.breakEvenLine
+    .replace('{pj}', formatBrl(result.breakEvenPjMonthly))
+    .replace('{ratio}', result.equivalentRatio.toFixed(2));
+
+  const beNote = el('breakEvenNote');
+  if (result.breakEvenRegime !== state.pjRegime) {
+    beNote.textContent = t.breakEvenFallbackNote.replace('{regime}', regimeLabel(result.breakEvenRegime, t));
+    beNote.hidden = false;
+  } else {
+    beNote.hidden = true;
+  }
+
+  // Segmented active states
+  for (const btn of document.querySelectorAll('[data-regime]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.regime === state.pjRegime));
+  }
+  for (const btn of document.querySelectorAll('[data-fgts]')) {
+    btn.setAttribute('aria-pressed', String((btn.dataset.fgts === 'true') === state.includeFgts));
+  }
+  for (const btn of document.querySelectorAll('[data-tax-year]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.taxYear === state.taxYear));
+  }
+
+  // Input sync without interrupting active typing
+  const syncInput = (id, value) => {
+    const inp = el(id);
+    if (inp && document.activeElement !== inp) inp.value = String(value);
+  };
+  syncInput('cltGross', state.cltMonthly);
+  syncInput('pjGross', state.pjMonthly);
+  syncInput('benefits', state.benefitsMonthly);
+  syncInput('pjCosts', state.pjCostsMonthly);
+  el('cltRange').value = String(Math.min(40000, Math.max(1621, state.cltMonthly)));
+  el('pjRange').value = String(Math.min(60000, Math.max(1621, state.pjMonthly)));
+
+  // Breakdown cells
+  el('bdCltCash').textContent = formatBrl(clt.annualCashNet);
+  el('bdCltTax').textContent = '−' + formatBrl(clt.annualTaxes);
+  el('bdPjTax').textContent = '−' + formatBrl(pj.annualTotalDeductions);
+  el('bdBreakEven').textContent = result.equivalentRatio > 0 ? result.equivalentRatio.toFixed(2) + '×' : '—';
+
+  renderChart(result);
+}
+
+function updateState(patch) {
+  state = normalizeConfig({ ...state, ...patch });
+  saveState();
+  render();
+}
+
+for (const btn of document.querySelectorAll('[data-regime]')) {
+  btn.onclick = () => {
+    const nextRegime = btn.dataset.regime;
+    const nextCost = nextRegime === 'mei' && state.pjCostsMonthly === 200 ? 0
+      : nextRegime !== 'mei' && state.pjCostsMonthly === 0 ? 200
+      : state.pjCostsMonthly;
+    updateState({ pjRegime: nextRegime, pjCostsMonthly: nextCost });
+  };
+}
+
+for (const btn of document.querySelectorAll('[data-fgts]')) {
+  btn.onclick = () => updateState({ includeFgts: btn.dataset.fgts === 'true' });
+}
+
+for (const btn of document.querySelectorAll('[data-tax-year]')) {
+  btn.onclick = () => updateState({ taxYear: btn.dataset.taxYear });
+}
+
+function wireStepper(inputId, downId, upId, key, step, min, max, rangeId = null) {
+  const inp = el(inputId);
+  el(downId).onclick = () => updateState({ [key]: Math.max(min, state[key] - step) });
+  el(upId).onclick = () => updateState({ [key]: Math.min(max, state[key] + step) });
+  inp.oninput = () => {
+    const v = Number(inp.value);
+    if (Number.isFinite(v) && v >= min) updateState({ [key]: v });
+  };
+  inp.onblur = () => { inp.value = String(state[key]); };
+  if (rangeId) {
+    el(rangeId).oninput = () => updateState({ [key]: Number(el(rangeId).value) });
+  }
+}
+
+wireStepper('cltGross', 'cltDown', 'cltUp', 'cltMonthly', 500, 0, 200000, 'cltRange');
+wireStepper('pjGross', 'pjDown', 'pjUp', 'pjMonthly', 500, 0, 400000, 'pjRange');
+wireStepper('benefits', 'benDown', 'benUp', 'benefitsMonthly', 100, 0, 50000);
+wireStepper('pjCosts', 'costDown', 'costUp', 'pjCostsMonthly', 50, 0, 50000);
+
+el('share').onclick = async () => {
+  const code = currentLang();
+  const t = messages[code];
+  const res = compareCltVsPj(state);
+  const summary = t.shareSummary
+    .replace('{year}', state.taxYear)
+    .replace('{cltGross}', formatBrl(state.cltMonthly))
+    .replace('{benefits}', formatBrl(state.benefitsMonthly))
+    .replace('{cltNet}', formatBrl(res.clt.annualEffective))
+    .replace('{regime}', regimeLabel(state.pjRegime, t))
+    .replace('{pjGross}', formatBrl(state.pjMonthly))
+    .replace('{pjNet}', formatBrl(res.pj.annualNet))
+    .replace('{winner}', el('winnerPill').textContent)
+    .replace('{breakEven}', formatBrl(res.breakEvenPjMonthly))
+    .replace('{ratio}', res.equivalentRatio.toFixed(2));
+  const url = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : '';
+  const fullText = url ? `${summary}\n${url}` : summary;
+
+  if (typeof navigator.share === 'function') {
+    try {
+      await navigator.share(url ? { title: document.title, text: summary, url } : { title: document.title, text: summary });
+      return;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+  }
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    try {
+      await navigator.clipboard.writeText(fullText);
+      showToast(t.shareCopied);
+      return;
+    } catch {}
+  }
+  try {
+    const area = document.createElement('textarea');
+    area.value = fullText;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.append(area);
+    area.select();
+    const ok = document.execCommand('copy');
+    area.remove();
+    showToast(ok ? t.shareCopied : t.shareFailed);
+  } catch {
+    showToast(t.shareFailed);
+  }
+};
+
+el('resetBtn').onclick = () => {
+  lastUndoSnapshot = { ...state };
+  state = normalizeConfig(DEFAULT_CONFIG);
+  saveState();
+  render();
+  showToast(messages[currentLang()].resetDone, { durationMs: 4200, canUndo: true });
+};
+
+undoBtn.onclick = () => {
+  if (!lastUndoSnapshot) return;
+  state = normalizeConfig(lastUndoSnapshot);
+  lastUndoSnapshot = null;
+  saveState();
+  render();
+  clearTimeout(toastTimer);
+  toast.classList.remove('show', 'has-action');
+  undoBtn.hidden = true;
+  if (typeof toast.hidePopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+  }
+};
+
+document.addEventListener('keydown', event => {
+  if (event.key === '?' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (!dialog.open) {
+      event.preventDefault();
+      dialog.showModal();
+    }
+  }
+});
+
+window.addEventListener('error', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+window.addEventListener('unhandledrejection', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+
+translate();
+</script>
+</body>
+</html>
