@@ -48,3 +48,11 @@ node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs br-clt-vs-pj
 - 各州／市可能對特定行業另有微幅 ISS 或工會規費差異，使用者可透過「PJ Accounting / Costs」欄位微調。
 - 待 GH 發布員統一建倉、推送、啟用 Pages 與投遞 `directory-queue`（標註 `data-region="BR"` 與 `Beta`）。
 - 未來轉正（移除 `Beta`）前需評估補齊全 18 語系 UI 與執行 5 角色黑盒假人驗貨（Persona QA）。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-27T00:41:55.777Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/br-clt-vs-pj（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/br-clt-vs-pj/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs br-clt-vs-pj --sync --queue` 投遞至 `webApps` 待合批收錄。
