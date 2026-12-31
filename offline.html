@@ -822,6 +822,7 @@ dialog #language { max-width: 100%; min-height: 44px; margin-block: 8px; }
     <p data-text="fixedVersion"></p>
 
     <footer>
+      <p class="help-share-row"><button type="button" id="helpShareApp" class="help-share-app" data-text="shareApp">Share this app</button></p>
       <p data-text="author"></p>
       <div class="footer-links">
         <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
@@ -856,7 +857,7 @@ SOFTWARE.</pre></details>
     <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
   </div>
 <script>
-const RELEASE = 'v004';
+const RELEASE = 'v005';
 </script>
 <script>
 'use strict';
@@ -948,7 +949,8 @@ const messages = {
     "latest": "Already up to date.",
     "updated": "Update saved. It will apply next time you open the app.",
     "updateFailed": "Update failed. Try again when online.",
-    "shareSummary": "BR CLT vs PJ ({year})\nCLT: {cltGross}/mo + {benefits} VR/VA → {cltNet}/yr\nPJ ({regime}): {pjGross}/mo → {pjNet}/yr\nResult: {winner}\nBreak-even PJ: {breakEven}/mo ({ratio} CLT)"
+    "shareSummary": "BR CLT vs PJ ({year})\nCLT: {cltGross}/mo + {benefits} VR/VA → {cltNet}/yr\nPJ ({regime}): {pjGross}/mo → {pjNet}/yr\nResult: {winner}\nBreak-even PJ: {breakEven}/mo ({ratio} CLT)",
+    "shareApp": "Share this app"
   },
   "pt": {
     "name": "Português",
@@ -1034,7 +1036,8 @@ const messages = {
     "latest": "Você já tem a versão mais recente.",
     "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
     "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente.",
-    "shareSummary": "CLT vs PJ Brasil ({year})\nCLT: {cltGross}/mês + {benefits} benefícios → {cltNet}/ano\nPJ ({regime}): {pjGross}/mês → {pjNet}/ano\nResultado: {winner}\nPJ equivalente: {breakEven}/mês ({ratio} CLT)"
+    "shareSummary": "CLT vs PJ Brasil ({year})\nCLT: {cltGross}/mês + {benefits} benefícios → {cltNet}/ano\nPJ ({regime}): {pjGross}/mês → {pjNet}/ano\nResultado: {winner}\nPJ equivalente: {breakEven}/mês ({ratio} CLT)",
+    "shareApp": "Compartilhar este app"
   }
 };
 
@@ -12372,6 +12375,20 @@ function syncAmountRange(range, value, low, high, step) {
   }
   range.value = String(value);
 }
+
+;(() => {
+  const b = typeof document !== 'undefined' && document.getElementById('helpShareApp');
+  if (!b || b.dataset.boundShareApp) return;
+  b.dataset.boundShareApp = '1';
+  b.addEventListener('click', async () => {
+    const u = (location.protocol === 'http:' || location.protocol === 'https:') ? (location.origin + location.pathname) : location.href;
+    const title = document.title || '';
+    try {
+      if (navigator.share) { await navigator.share({ title, url: u }); return; }
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(u); } catch { window.prompt('URL', u); }
+  });
+})();
 </script>
 </body>
 </html>

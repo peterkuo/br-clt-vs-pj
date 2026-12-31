@@ -87,7 +87,8 @@ const messages = {
     "latest": "Already up to date.",
     "updated": "Update saved. It will apply next time you open the app.",
     "updateFailed": "Update failed. Try again when online.",
-    "shareSummary": "BR CLT vs PJ ({year})\nCLT: {cltGross}/mo + {benefits} VR/VA → {cltNet}/yr\nPJ ({regime}): {pjGross}/mo → {pjNet}/yr\nResult: {winner}\nBreak-even PJ: {breakEven}/mo ({ratio} CLT)"
+    "shareSummary": "BR CLT vs PJ ({year})\nCLT: {cltGross}/mo + {benefits} VR/VA → {cltNet}/yr\nPJ ({regime}): {pjGross}/mo → {pjNet}/yr\nResult: {winner}\nBreak-even PJ: {breakEven}/mo ({ratio} CLT)",
+    "shareApp": "Share this app"
   },
   "pt": {
     "name": "Português",
@@ -173,7 +174,8 @@ const messages = {
     "latest": "Você já tem a versão mais recente.",
     "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
     "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente.",
-    "shareSummary": "CLT vs PJ Brasil ({year})\nCLT: {cltGross}/mês + {benefits} benefícios → {cltNet}/ano\nPJ ({regime}): {pjGross}/mês → {pjNet}/ano\nResultado: {winner}\nPJ equivalente: {breakEven}/mês ({ratio} CLT)"
+    "shareSummary": "CLT vs PJ Brasil ({year})\nCLT: {cltGross}/mês + {benefits} benefícios → {cltNet}/ano\nPJ ({regime}): {pjGross}/mês → {pjNet}/ano\nResultado: {winner}\nPJ equivalente: {breakEven}/mês ({ratio} CLT)",
+    "shareApp": "Compartilhar este app"
   }
 };
 
