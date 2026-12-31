@@ -1,6 +1,6 @@
 # br-clt-vs-pj 專案知識庫
 
-> 最後壓縮日期：2026-12-27
+> 最後壓縮日期：2027-01-01
 > 本檔為 `br-clt-vs-pj` 專案專屬知識（純標準 Markdown、隨專案 Git 保存，換任何 AI 皆可無痛接手；壓縮後建議 ≤ 150 行，不抄錄全域共通規範）。完整規則見 `../webapp-kit/docs/KNOWLEDGE.md`。
 
 ## ⚠️ 待裁決衝突／待確認是否過時
@@ -29,10 +29,14 @@
 ## ⭐ 第三層：核心決策與踩坑解法（按重要度排序）
 
 ### 關鍵決策（為何這樣做）
+- `2027-01-01`｜A 軌 `calculator-kit` v1.1.0 同位取代採「精確分段線性反推＋單點捨入校驗」｜`br-clt-vs-pj` 之 PJ 損益兩平橫跨 LC 123/2006 六段 RBT12（含第 6 段 `3,600,001` 稅率跳降）與 `Lei 15.270/2025` 減免漸退，在 `calculator-kit` 無迴圈 DAG（上限 500 nodes / 深度 32）內透過 `cltNetSegs` + `anexo3/5InverseRows` 精確係數表搭配 `beEst-1/beEst` 校驗達成 **237 nodes / 深度 32 / 160 萬筆整數 BRL 0 mismatch**，並同時消除 `calc.js` 浮點半分誤差（如 `1621 × 7.5% = 121.58`）。
 - `2026-12-27`｜UI 支援 `[pt, en]`、目錄支援全 18 語系｜符合 `(A)` 類硬地區限定 Beta 期規則，先提供葡文＋英文操作介面，並預先完成全 18 語系 `directory-names.json`。
 
 ### 踩坑與解法（防重踩）
-- （尚無）
+- `2027-01-01`｜`lookup.range` 參數順序為 `[rows, rawValue]`（非 `[rawValue, rows]`）｜誤置會於 `p04LookupRange` 拋 `Expected BigInt-compatible integer, got object`。
+- `2027-01-01`｜`stability-lint` 靜態掃描 `LAW_META` 不展開 `..._desc.LAW_META`｜`calc.js` 須顯式列出 `region: _desc.LAW_META.region` 等欄位才能消除 `law-meta-missing` 假警報（維持單一資料來源）。
+- `2027-01-01`｜LC 123/2006 Anexo III 第 6 級距（RBT12 > R$ 3.6M）`PD = 648,000` 導致月淨額在 `R$ 300,000 → 300,001` 正向跳升（ISS 改由市政單獨課徵），反推分段表須對跳空區間補常數列避免遺漏。
+- `2027-01-01`｜INSS 累進合計之 `HALF_UP` 與 eSocial 逐段截斷存在 1–2 分差異（參 `tax-BR-law` 候選 `BR.IRRF.rounding.2026`）｜目前依已雙核 `docs/LAW-SPEC.md` 採合計 `HALF_UP`（`988.09`），待共用研究釐清各所得類別取整時點再獨立升版。
 
 ### 🚫 故意不做／已否決方案（Anti-Patterns）
 - `2026-12-27`｜不在個別開發對話中執行 `gh repo create` 或 `git push`｜依 GH 單線發布解耦規範，交由常駐窗口「GH 發布員」單線排隊建倉，避免卡 75 秒冷卻。

@@ -1,0 +1,663 @@
+{
+  "schemaVersion": "1.0.0",
+  "appId": "br-clt-vs-pj",
+  "cases": [
+    {
+      "id": "BR-LAW-SPEC-CASE1-FATOR-R-28-A3",
+      "kind": "official-spot-check",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "br-clt-pj-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "LC-123-2006-S1",
+        "docs/LAW-SPEC.md#Case-1"
+      ],
+      "input": {
+        "cltMonthly": "0",
+        "benefitsMonthly": "0",
+        "pjMonthly": "10000,00",
+        "pjCostsMonthly": "0",
+        "pjRegime": "anexo3",
+        "includeFgts": false,
+        "proLaboreOverride": "2800,00"
+      },
+      "expected": {
+        "pjFatorRBps": "2800",
+        "pjDasRateBps": "600",
+        "pjDasMonthly": "60000",
+        "pjProLaboreInssMonthly": "30800",
+        "pjProLaboreIrrfMonthly": "0",
+        "pjEffectiveRegimeIsA5": false
+      },
+      "derivation": [
+        "Fator R = 2,800 / 10,000 = 28.00% >= 28% -> Anexo III (Faixa 1 RBT12 = 120,000 <= 180,000 -> 6.0%)",
+        "DAS = 10,000.00 * 6% = R$ 600.00 (60000 minor)",
+        "INSS pró-labore = 2,800.00 * 11% = R$ 308.00 (30800 minor); IRRF = R$ 0.00"
+      ]
+    },
+    {
+      "id": "BR-LAW-SPEC-CASE2-FATOR-R-BELOW-28-A5",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "br-clt-pj-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "LC-123-2006-S1",
+        "docs/LAW-SPEC.md#Case-2"
+      ],
+      "input": {
+        "cltMonthly": "0",
+        "benefitsMonthly": "0",
+        "pjMonthly": "10000,00",
+        "pjCostsMonthly": "0",
+        "pjRegime": "anexo3",
+        "includeFgts": false,
+        "proLaboreOverride": "1621,00"
+      },
+      "expected": {
+        "pjFatorRBps": "1621",
+        "pjDasRateBps": "1550",
+        "pjDasMonthly": "155000",
+        "pjProLaboreInssMonthly": "17831",
+        "pjEffectiveRegimeIsA5": true
+      },
+      "derivation": [
+        "Fator R = 1,621 / 10,000 = 16.21% < 28% -> Anexo V (Faixa 1 RBT12 = 120,000 <= 180,000 -> 15.5%)",
+        "DAS = 10,000.00 * 15.5% = R$ 1,550.00 (155000 minor)",
+        "INSS pró-labore = 1,621.00 * 11% = R$ 178.31 (17831 minor)"
+      ]
+    },
+    {
+      "id": "BR-LAW-SPEC-CASE3-15K-4200-A3",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "br-clt-pj-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "LC-123-2006-S1",
+        "Lei-15270-2025",
+        "docs/LAW-SPEC.md#Case-3"
+      ],
+      "input": {
+        "cltMonthly": "0",
+        "benefitsMonthly": "0",
+        "pjMonthly": "15000,00",
+        "pjCostsMonthly": "0",
+        "pjRegime": "anexo3",
+        "includeFgts": false,
+        "proLaboreOverride": "4200,00"
+      },
+      "expected": {
+        "pjFatorRBps": "2800",
+        "pjDasRateBps": "600",
+        "pjDasMonthly": "90000",
+        "pjProLaboreInssMonthly": "46200",
+        "pjProLaboreIrrfMonthly": "0",
+        "pjEffectiveRegimeIsA5": false
+      },
+      "derivation": [
+        "RBT12 = 15,000 * 12 = 180,000 (exact upper edge of Faixa 1 -> 6.0%)",
+        "Fator R = 4,200 / 15,000 = 28.00% -> Anexo III; DAS = 15,000 * 6% = R$ 900.00",
+        "INSS = 4,200 * 11% = R$ 462.00; IRRF = R$ 0.00 (<= R$ 5,000 Lei 15.270/2025)"
+      ]
+    },
+    {
+      "id": "BR-LAW-SPEC-CASE4-NET-PJ-8842",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "br-clt-pj-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "LC-123-2006-S1",
+        "docs/LAW-SPEC.md#Case-4"
+      ],
+      "input": {
+        "cltMonthly": "0",
+        "benefitsMonthly": "0",
+        "pjMonthly": "10000,00",
+        "pjCostsMonthly": "250,00",
+        "pjRegime": "anexo3",
+        "includeFgts": false,
+        "proLaboreOverride": "2800,00"
+      },
+      "expected": {
+        "pjDasMonthly": "60000",
+        "pjProLaboreInssMonthly": "30800",
+        "pjProLaboreIrrfMonthly": "0",
+        "pjMonthlyNet": "884200",
+        "pjAnnualNet": "10610400"
+      },
+      "derivation": [
+        "Net PJ = 10,000.00 - 600.00 (DAS) - 308.00 (INSS) - 0.00 (IRRF) - 250.00 (accounting) = R$ 8,842.00",
+        "Annual Net = 8,842.00 * 12 = R$ 106,104.00"
+      ]
+    },
+    {
+      "id": "BR-LAW-SPEC-CASE5-INSS-PROLABORE-TETO",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "br-clt-pj-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "Portaria-MPS-MF-13-2026-S2",
+        "docs/LAW-SPEC.md#Case-5"
+      ],
+      "input": {
+        "cltMonthly": "0",
+        "benefitsMonthly": "0",
+        "pjMonthly": "20000,00",
+        "pjCostsMonthly": "0",
+        "pjRegime": "anexo3",
+        "includeFgts": false,
+        "proLaboreOverride": "10000,00"
+      },
+      "expected": {
+        "pjProLaboreMonthly": "1000000",
+        "pjProLaboreInssMonthly": "93231"
+      },
+      "derivation": [
+        "Pró-labore R$ 10,000 exceeds 2026 INSS ceiling R$ 8,475.55",
+        "INSS capped = round_half_up(8,475.55 * 0.11) = round_half_up(932.3105) = R$ 932.31 (93231 minor)"
+      ]
+    },
+    {
+      "id": "BR-CLT-INSS-2026-CEILING-98809",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "br-clt-pj-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "Portaria-MPS-MF-13-2026",
+        "br-clt-vs-pj/tools/verify.mjs"
+      ],
+      "input": {
+        "cltMonthly": "8475,55",
+        "benefitsMonthly": "0",
+        "pjMonthly": "0",
+        "pjCostsMonthly": "0",
+        "pjRegime": "anexo3",
+        "includeFgts": true
+      },
+      "expected": {
+        "cltRegInss": "98809"
+      },
+      "derivation": [
+        "1621.00 * 7.5% = 121.575",
+        "(2902.84 - 1621.00) * 9% = 115.3656",
+        "(4354.27 - 2902.84) * 12% = 174.1716",
+        "(8475.55 - 4354.27) * 14% = 576.9792",
+        "Sum = 988.0914 -> HALF_UP = R$ 988.09 (98809 minor)"
+      ]
+    },
+    {
+      "id": "BR-CLT-INSS-2026-MINWAGE-HALFUP-FIX",
+      "kind": "rounding-edge",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "br-clt-pj-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "Portaria-MPS-MF-13-2026",
+        "docs/LAW-SPEC.md"
+      ],
+      "input": {
+        "cltMonthly": "1621,00",
+        "benefitsMonthly": "0",
+        "pjMonthly": "0",
+        "pjCostsMonthly": "0",
+        "pjRegime": "anexo3",
+        "includeFgts": true
+      },
+      "expected": {
+        "cltRegInss": "12158",
+        "cltRegIrrf": "0"
+      },
+      "derivation": [
+        "1621.00 * 0.075 = 121.575 exact",
+        "Exact HALF_UP per LAW-SPEC.md gives R$ 121.58 (12158 minor), correcting JS IEEE-754 float round(12157.499999999998) = 121.57"
+      ]
+    },
+    {
+      "id": "BR-CLT-IRPF-2026-LEI15270-EXEMPT-5000",
+      "kind": "boundary",
+      "origin": "official-example",
+      "ruleVersion": "br-clt-pj-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "Lei-15270-2025",
+        "Receita-Federal-Exemplos-2026"
+      ],
+      "input": {
+        "cltMonthly": "5000,00",
+        "benefitsMonthly": "0",
+        "pjMonthly": "0",
+        "pjCostsMonthly": "0",
+        "pjRegime": "anexo3",
+        "includeFgts": true
+      },
+      "expected": {
+        "cltRegInss": "50151",
+        "cltRegIrrf": "0"
+      },
+      "derivation": [
+        "INSS on 5,000.00 = 121.575 + 115.3656 + 174.1716 + (5000 - 4354.27) * 0.14 = 501.5144 -> R$ 501.51",
+        "Simplified deduction R$ 607.20 > INSS 501.51 -> IRRF base = 4,392.80 -> raw tax = 4392.80*0.225 - 675.49 = 312.89",
+        "Lei 15.270 reducer = min(312.89, 312.89) = 312.89 -> IRRF = R$ 0.00"
+      ]
+    },
+    {
+      "id": "BR-CLT-IRPF-2025-CLASSIC-5000",
+      "kind": "cross-year",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "br-clt-pj-2025",
+      "evaluationDate": "2025-06-01",
+      "sourceRefs": [
+        "INSS-2025",
+        "IRPF-2025"
+      ],
+      "input": {
+        "cltMonthly": "5000,00",
+        "benefitsMonthly": "0",
+        "pjMonthly": "0",
+        "pjCostsMonthly": "0",
+        "pjRegime": "anexo3",
+        "includeFgts": true
+      },
+      "expected": {
+        "cltRegInss": "50960",
+        "cltRegIrrf": "33515"
+      },
+      "derivation": [
+        "2025 INSS: 1518*0.075 + 1275.88*0.09 + 1396.95*0.12 + 809.17*0.14 = 113.85 + 114.8292 + 167.634 + 113.2838 = 509.597 -> R$ 509.60",
+        "Simplified deduction R$ 564.80 > 509.60 -> base = 4,435.20 -> 4435.20*0.225 - 662.77 = 997.92 - 662.77 = R$ 335.15 (no Lei 15.270 reducer in 2025)"
+      ]
+    },
+    {
+      "id": "BR-MEI-2026-UNDER-CAP-6500",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "br-clt-pj-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "DAS-MEI-Servicos-2026"
+      ],
+      "input": {
+        "cltMonthly": "4500,00",
+        "benefitsMonthly": "800,00",
+        "pjMonthly": "6500,00",
+        "pjCostsMonthly": "0",
+        "pjRegime": "mei",
+        "includeFgts": true
+      },
+      "expected": {
+        "pjDasMonthly": "8605",
+        "pjOverMeiCap": false,
+        "pjMonthlyNet": "641395",
+        "pjAnnualNet": "7696740"
+      },
+      "derivation": [
+        "RBT12 = 6,500 * 12 = 78,000 <= 81,000 -> within MEI cap (overMeiCap = false)",
+        "DAS MEI Serviços 2026 = 5% * 1,621.00 + 5.00 ISS = R$ 86.05",
+        "Monthly net = 6,500.00 - 86.05 = R$ 6,413.95; Annual net = R$ 76,967.40"
+      ]
+    },
+    {
+      "id": "BR-MEI-2026-OVER-CAP-FALLBACK-A3",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "br-clt-pj-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "DAS-MEI-Servicos-2026",
+        "LC-123-2006"
+      ],
+      "input": {
+        "cltMonthly": "8000,00",
+        "benefitsMonthly": "1200,00",
+        "pjMonthly": "7000,00",
+        "pjCostsMonthly": "0",
+        "pjRegime": "mei",
+        "includeFgts": true
+      },
+      "expected": {
+        "pjOverMeiCap": true,
+        "breakEvenRegime": "anexo3",
+        "breakEvenPjBrl": "9473"
+      },
+      "derivation": [
+        "RBT12 = 7,000 * 12 = 84,000 > 81,000 -> overMeiCap = true",
+        "CLT effective = R$ 103,346.71/yr -> ceil(/12) = R$ 8,612.23/mo exceeds max MEI net (6,750 - 86.05 = 6,663.95)",
+        "Fallback to Anexo III Fator R (0 costs): 9,473 * (1 - 0.06 - 0.28*0.11) = 9,473 * 0.9092 = 8,612.85 >= 8,612.23; 9,472 * 0.9092 = 8,611.94 < 8,612.23 -> R$ 9,473/mo"
+      ]
+    },
+    {
+      "id": "BR-DEFAULT-8K-CLT-12K-PJ-2026",
+      "kind": "normal",
+      "origin": "historical-regression",
+      "ruleVersion": "br-clt-pj-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "Portaria-MPS-MF-13-2026",
+        "Lei-15270-2025",
+        "LC-123-2006"
+      ],
+      "input": {
+        "cltMonthly": "8000,00",
+        "benefitsMonthly": "1200,00",
+        "pjMonthly": "12000,00",
+        "pjCostsMonthly": "200,00",
+        "pjRegime": "anexo3",
+        "includeFgts": true
+      },
+      "expected": {
+        "cltAnnualCashNet": "9481338",
+        "cltAnnualFgts": "853333",
+        "cltAnnualEffective": "10334671",
+        "pjDasMonthly": "72000",
+        "pjProLaboreInssMonthly": "36960",
+        "pjAnnualNet": "12852480",
+        "annualDiffMinor": "2517809",
+        "breakEvenPjBrl": "9693",
+        "breakEvenRegime": "anexo3",
+        "equivalentRatioCent": "121"
+      },
+      "derivation": [
+        "CLT regular/13º: gross 8,000, INSS 921.51, IRRF 1,037.85 -> net 6,040.64 (x12 = 72,487.68)",
+        "CLT vacation: gross 10,666.67, INSS 988.09, IRRF 1,752.88 -> net 7,925.70; + 14,400 VR/VA = 94,813.38 cash",
+        "FGTS = 8,000 * 0.08 * 40 / 3 = 8,533.33 -> effective = R$ 103,346.71",
+        "PJ Anexo III: DAS 720, pró-labore 3,360, INSS 369.60, IRRF 0, costs 200 -> net 10,710.40/mo = R$ 128,524.80/yr",
+        "Diff = +R$ 25,178.09/yr; break-even = ceil((8,612.23 + 200) / 0.9092) = R$ 9,693/mo (ratio 1.21x)"
+      ]
+    },
+    {
+      "id": "BR-ZERO-CLT-NO-RATIO-P2-001",
+      "kind": "historical-regression",
+      "origin": "historical-regression",
+      "ruleVersion": "br-clt-pj-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "docs/review.local/CODEX-REVIEW.md#BR-CLT-VS-PJ-P2-001"
+      ],
+      "input": {
+        "cltMonthly": "0,00",
+        "benefitsMonthly": "1200,00",
+        "pjMonthly": "12000,00",
+        "pjCostsMonthly": "200,00",
+        "pjRegime": "anexo3",
+        "includeFgts": true
+      },
+      "expected": {
+        "cltAnnualEffective": "1440000",
+        "breakEvenPjBrl": "1680",
+        "equivalentRatioCent": "0"
+      },
+      "derivation": [
+        "CLT monthly 0 + benefits 1,200/mo -> annual 14,400.00 (1,200/mo target)",
+        "At g=1,680 Anexo III: DAS = 100.80, pró-labore = minWage 1,621, INSS = 178.31, costs = 200 -> net = 1,200.89 >= 1,200.00 (1,679 -> 1,199.95 < 1,200)",
+        "CLT gross = 0 -> equivalentRatioCent = 0 (UI displays \"—\" per BR-CLT-VS-PJ-P2-001)"
+      ]
+    },
+    {
+      "id": "BR-SIMPLES-A3-BRACKET6-JUMP-300001",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "br-clt-pj-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "LC-123-2006-Anexo-III-Faixa-6"
+      ],
+      "input": {
+        "cltMonthly": "0,00",
+        "benefitsMonthly": "0,00",
+        "pjMonthly": "300001,00",
+        "pjCostsMonthly": "0,00",
+        "pjRegime": "anexo3",
+        "includeFgts": false
+      },
+      "expected": {
+        "pjDasMonthly": "4500033",
+        "pjProLaboreInssMonthly": "93231",
+        "pjOverSimplesCap": false
+      },
+      "derivation": [
+        "RBT12 = 300,001 * 12 = 3,600,012 -> Faixa 6 (33% nominal, PD 648,000)",
+        "DAS = round_half_up(300,001 * 0.33 - 648,000 / 12) = round_half_up(99,000.33 - 54,000) = R$ 45,000.33",
+        "Pró-labore = 300,001 * 0.28 = 84,000.28 > ceiling -> INSS = R$ 932.31"
+      ]
+    }
+  ],
+  "r230Probes": {
+    "amount": {
+      "basis": "BR-AMOUNT-001: BRL minor cents (digits=2, comma decimal, dot grouping) up to R$ 400,000.00",
+      "digits": 2,
+      "decimal": ",",
+      "group": ".",
+      "allowGrouping": true,
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "max": "40000000",
+      "grouped": [
+        "1.234,56",
+        123456
+      ],
+      "extra": [
+        [
+          "8475,55",
+          847555
+        ],
+        [
+          "1.234,5",
+          123450
+        ],
+        [
+          "1,2,3",
+          null
+        ],
+        [
+          "-1,00",
+          null
+        ],
+        [
+          "400000,01",
+          null
+        ]
+      ]
+    },
+    "fields": {
+      "cltMonthlyField": {
+        "basis": "BR-FIELD-CLT-001: Invalid cltMonthly retracts cltAnnualEffective and recovers cleanly",
+        "field": "cltMonthly",
+        "outputId": "cltAnnualEffective",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "8000,00",
+          10334671
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1",
+            null
+          ],
+          [
+            "1,234",
+            null
+          ],
+          [
+            "200000,01",
+            null
+          ],
+          [
+            "0,00",
+            1440000
+          ],
+          [
+            "8000,00",
+            10334671
+          ]
+        ]
+      },
+      "pjMonthlyField": {
+        "basis": "BR-FIELD-PJ-001: Invalid pjMonthly retracts pjAnnualNet and recovers cleanly",
+        "field": "pjMonthly",
+        "outputId": "pjAnnualNet",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "12000,00",
+          12852480
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-500",
+            null
+          ],
+          [
+            "400000,01",
+            null
+          ],
+          [
+            "0,00",
+            0
+          ],
+          [
+            "12000,00",
+            12852480
+          ]
+        ]
+      }
+    },
+    "boundaries": {
+      "meiAnnualCapBoundary": {
+        "basis": "BR-MEI-CAP-81K: MEI annual revenue R$ 81,000 cap (R$ 6,750.00/mo)",
+        "field": "pjMonthly",
+        "outputId": "pjOverMeiCap",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          {
+            "pjRegime": "mei",
+            "pjMonthly": "6749,99",
+            "pjCostsMonthly": "0,00"
+          },
+          false
+        ],
+        "at": [
+          {
+            "pjRegime": "mei",
+            "pjMonthly": "6750,00",
+            "pjCostsMonthly": "0,00"
+          },
+          false
+        ],
+        "after": [
+          {
+            "pjRegime": "mei",
+            "pjMonthly": "6750,01",
+            "pjCostsMonthly": "0,00"
+          },
+          true
+        ]
+      },
+      "lei15270ExemptionBoundary": {
+        "basis": "BR-LEI15270-5K: Monthly IRPF exemption <= R$ 5,000.00, positive above R$ 5,000.05",
+        "field": "cltMonthly",
+        "outputId": "cltRegIrrf",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          "4999,99",
+          0
+        ],
+        "at": [
+          "5000,00",
+          0
+        ],
+        "after": [
+          "5000,06",
+          2
+        ]
+      },
+      "fatorR28ThresholdBoundary": {
+        "basis": "BR-FATOR-R-28: Fator R >= 28% unlocks Anexo III 6% vs Anexo V 15.5%",
+        "field": "proLaboreOverride",
+        "outputId": "pjDasMonthly",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          {
+            "pjMonthly": "10000,00",
+            "pjRegime": "anexo3",
+            "proLaboreOverride": "2799,99"
+          },
+          155000
+        ],
+        "at": [
+          {
+            "pjMonthly": "10000,00",
+            "pjRegime": "anexo3",
+            "proLaboreOverride": "2800,00"
+          },
+          60000
+        ],
+        "after": [
+          {
+            "pjMonthly": "10000,00",
+            "pjRegime": "anexo3",
+            "proLaboreOverride": "2800,01"
+          },
+          60000
+        ]
+      }
+    },
+    "comparisons": {
+      "annualTaxBurdenCompare": {
+        "basis": "BR-TAX-COMPARE-001: Compares CLT annual taxes vs PJ annual deductions (minCost)",
+        "field": "pjMonthly",
+        "outputId": "taxBurdenCompare",
+        "evaluationDate": "2026-06-01",
+        "quotes": [
+          {
+            "input": {
+              "cltMonthly": "8000,00",
+              "pjMonthly": "12000,00",
+              "pjRegime": "anexo3",
+              "pjCostsMonthly": "200,00"
+            },
+            "totals": [
+              2625329,
+              1547520
+            ]
+          },
+          {
+            "input": {
+              "cltMonthly": "8000,00",
+              "pjMonthly": "12000,00",
+              "pjRegime": "anexo5",
+              "pjCostsMonthly": "200,00"
+            },
+            "totals": [
+              2625329,
+              2685972
+            ]
+          },
+          {
+            "input": {
+              "cltMonthly": "8000,00",
+              "pjMonthly": "20000,00",
+              "pjRegime": "anexo3",
+              "pjCostsMonthly": "200,00"
+            },
+            "totals": [
+              2625329,
+              4449708
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

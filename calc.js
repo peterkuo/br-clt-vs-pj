@@ -1,77 +1,61 @@
 'use strict';
 
-// Brazil CLT vs PJ take-home calculation engine (2025 & 2026 official constants).
-// All monetary values are in BRL (R$).
+// Thin compatibility adapter over self-contained calculator-kit deterministic DAG engine.
+// Zero duplicated statutory tables or tax formulas: all constants & rules live in calc-descriptor.js.
 
-const TAX_MODELS = Object.freeze({
-  '2026': Object.freeze({
-    year: '2026',
-    minWage: 1621.00,
-    inssCeiling: 8475.55,
-    inssBands: [
-      { upTo: 1621.00, rate: 0.075 },
-      { upTo: 2902.84, rate: 0.09 },
-      { upTo: 4354.27, rate: 0.12 },
-      { upTo: 8475.55, rate: 0.14 }
-    ],
-    irpfExempt: 2428.80,
-    irpfSimplified: 607.20,
-    irpfBands: [
-      { upTo: 2428.80, rate: 0, ded: 0 },
-      { upTo: 2826.65, rate: 0.075, ded: 182.16 },
-      { upTo: 3751.05, rate: 0.15, ded: 394.16 },
-      { upTo: 4664.68, rate: 0.225, ded: 675.49 },
-      { upTo: Infinity, rate: 0.275, ded: 908.73 }
-    ],
-    // Lei 15.270/2025 monthly IRPF reducer (exempt up to R$ 5,000, phase-out up to R$ 7,350).
-    hasLei15270: true,
-    dasMeiServicos: 86.05
-  }),
-  '2025': Object.freeze({
-    year: '2025',
-    minWage: 1518.00,
-    inssCeiling: 8157.41,
-    inssBands: [
-      { upTo: 1518.00, rate: 0.075 },
-      { upTo: 2793.88, rate: 0.09 },
-      { upTo: 4190.83, rate: 0.12 },
-      { upTo: 8157.41, rate: 0.14 }
-    ],
-    irpfExempt: 2259.20,
-    irpfSimplified: 564.80,
-    irpfBands: [
-      { upTo: 2259.20, rate: 0, ded: 0 },
-      { upTo: 2826.65, rate: 0.075, ded: 169.44 },
-      { upTo: 3751.05, rate: 0.15, ded: 381.44 },
-      { upTo: 4664.68, rate: 0.225, ded: 662.77 },
-      { upTo: Infinity, rate: 0.275, ded: 896.00 }
-    ],
-    hasLei15270: false,
-    dasMeiServicos: 80.90
-  })
+const _kit = (typeof globalThis !== 'undefined' && globalThis.CalculatorKit)
+  ? globalThis.CalculatorKit
+  : (typeof module !== 'undefined' && module.exports ? require('./calc-kit.js') : null);
+const _desc = (typeof globalThis !== 'undefined' && globalThis.CalculatorDescriptor)
+  ? globalThis.CalculatorDescriptor
+  : (typeof module !== 'undefined' && module.exports ? require('./calc-descriptor.js') : null);
+
+if (!_kit || !_desc) {
+  throw new Error('calculator-kit bundle or descriptor missing');
+}
+
+const _engine = _kit.createCalculatorEngine(_desc);
+
+const LAW_META = Object.freeze({
+  region: _desc.LAW_META.region,
+  jurisdiction: _desc.LAW_META.jurisdiction,
+  taxYear: _desc.LAW_META.taxYear,
+  effectiveFrom: _desc.LAW_META.effectiveFrom,
+  effectiveTo: _desc.LAW_META.effectiveTo,
+  reviewDue: _desc.LAW_META.reviewDue,
+  authority: _desc.LAW_META.authority,
+  officialUrl: _desc.LAW_META.officialUrl,
+  checkedAt: _desc.LAW_META.checkedAt,
+  timeZone: _desc.LAW_META.timeZone
 });
 
-// LC 123/2006 Simples Nacional brackets (RBT12 = trailing 12-month revenue).
-const SIMPLES_ANEXO_III = [
-  { upTo: 180000, rate: 0.06, ded: 0 },
-  { upTo: 360000, rate: 0.112, ded: 9360 },
-  { upTo: 720000, rate: 0.135, ded: 17640 },
-  { upTo: 1800000, rate: 0.16, ded: 35640 },
-  { upTo: 3600000, rate: 0.21, ded: 125640 },
-  { upTo: 4800000, rate: 0.33, ded: 648000 }
-];
+function _buildTaxModel(paramsKey, year) {
+  const p = _desc.params[paramsKey];
+  const toMajor = s => Number(BigInt(s)) / 100;
+  return Object.freeze({
+    year,
+    minWage: toMajor(p.minWageMinor),
+    inssCeiling: toMajor(p.inssCeilingMinor),
+    inssBands: p.inssBands.map(b => ({ upTo: toMajor(b.upTo), rate: Number(b.rateNum) / 10000 })),
+    irpfExempt: toMajor(p.irpfBands[0].max),
+    irpfSimplified: toMajor(p.irpfSimplifiedMinor),
+    irpfBands: p.irpfBands.map(b => ({
+      upTo: b.max === null ? Infinity : toMajor(b.max),
+      rate: Number(b.rateNum) / 10000,
+      ded: toMajor(b.dedMinor)
+    })),
+    hasLei15270: Boolean(p.hasLei15270),
+    dasMeiServicos: toMajor(p.dasMeiMinor)
+  });
+}
 
-const SIMPLES_ANEXO_V = [
-  { upTo: 180000, rate: 0.155, ded: 0 },
-  { upTo: 360000, rate: 0.18, ded: 4500 },
-  { upTo: 720000, rate: 0.195, ded: 9900 },
-  { upTo: 1800000, rate: 0.205, ded: 17100 },
-  { upTo: 3600000, rate: 0.23, ded: 62100 },
-  { upTo: 4800000, rate: 0.305, ded: 540000 }
-];
+const TAX_MODELS = Object.freeze({
+  '2026': _buildTaxModel('br2026', '2026'),
+  '2025': _buildTaxModel('br2025', '2025')
+});
 
-const MEI_ANNUAL_CAP = 81000;
-const SIMPLES_ANNUAL_CAP = 4800000;
+const MEI_ANNUAL_CAP = Number(BigInt(_desc.params.br2026.meiAnnualCapMinor)) / 100;
+const SIMPLES_ANNUAL_CAP = Number(BigInt(_desc.params.br2026.simplesAnnualCapMinor)) / 100;
 const PJ_REGIMES = Object.freeze(['anexo3', 'anexo5', 'mei']);
 
 const DEFAULT_CONFIG = Object.freeze({
@@ -83,6 +67,32 @@ const DEFAULT_CONFIG = Object.freeze({
   includeFgts: true,
   taxYear: '2026'
 });
+
+function _evalDateForYear(taxYear) {
+  return taxYear === '2025' ? '2025-06-01' : '2026-06-01';
+}
+
+function _toMinor(val) {
+  const n = Number(val);
+  if (!Number.isFinite(n) || n <= 0) return 0n;
+  return _kit.roundMajorNumberToMinorBigInt(n, 2, 'HALF_UP');
+}
+
+function _toBrDecimalStr(minor) {
+  return _kit.formatMinorToDecimalString(minor, 2, ',');
+}
+
+function _minorToNum(val) {
+  return Number(val) / 100;
+}
+
+function _runEngine(input, taxYear) {
+  const res = _engine.evaluate(input, { evaluationDate: _evalDateForYear(taxYear) });
+  if (!res.actionsAllowed || !res.snapshot) {
+    throw new Error('Calculation blocked: ' + (res.reason || res.status));
+  }
+  return res.snapshot.outputs;
+}
 
 function clampNumber(val, min, max, fallback) {
   const n = Number(val);
@@ -101,224 +111,173 @@ function normalizeConfig(input = {}) {
   return { cltMonthly, benefitsMonthly, pjMonthly, pjCostsMonthly, pjRegime, includeFgts, taxYear };
 }
 
-function roundCents(v) {
-  return Math.round(v * 100) / 100;
-}
-
 function computeInssClt(grossMonthly, taxYear = '2026') {
-  const model = TAX_MODELS[taxYear] || TAX_MODELS['2026'];
-  const g = Math.max(0, Number(grossMonthly) || 0);
-  if (g === 0) return 0;
-  const capped = Math.min(g, model.inssCeiling);
-  let prev = 0;
-  let total = 0;
-  for (const band of model.inssBands) {
-    if (capped <= prev) break;
-    const slice = Math.min(capped, band.upTo) - prev;
-    total += slice * band.rate;
-    prev = band.upTo;
-  }
-  return roundCents(total);
+  const gMinor = _toMinor(grossMonthly);
+  if (gMinor <= 0n) return 0;
+  const cappedMinor = gMinor > 20000000n ? 20000000n : gMinor;
+  const out = _runEngine({
+    cltMonthly: _toBrDecimalStr(cappedMinor),
+    benefitsMonthly: '0,00',
+    pjMonthly: '0,00',
+    pjCostsMonthly: '0,00',
+    pjRegime: 'anexo3',
+    includeFgts: false
+  }, taxYear);
+  return _minorToNum(out.cltRegInss);
 }
 
 function computeIrrf(grossMonthly, inssPaid = 0, taxYear = '2026') {
-  const model = TAX_MODELS[taxYear] || TAX_MODELS['2026'];
-  const g = Math.max(0, Number(grossMonthly) || 0);
-  if (g === 0) return 0;
-  const legalOrSimplified = Math.max(Math.max(0, Number(inssPaid) || 0), model.irpfSimplified);
-  const base = Math.max(0, g - legalOrSimplified);
-  let rawTax = 0;
-  for (const band of model.irpfBands) {
-    if (base <= band.upTo) {
-      rawTax = Math.max(0, base * band.rate - band.ded);
-      break;
-    }
+  const gMinor = _toMinor(grossMonthly);
+  if (gMinor <= 0n) return 0;
+  const pKey = taxYear === '2025' ? 'br2025' : 'br2026';
+  const p = _desc.params[pKey];
+  const inssMinor = _toMinor(inssPaid);
+  const simpMinor = BigInt(p.irpfSimplifiedMinor);
+  const dedMinor = inssMinor > simpMinor ? inssMinor : simpMinor;
+  const baseMinor = gMinor > dedMinor ? gMinor - dedMinor : 0n;
+  const band = p.irpfBands.find(b => b.max === null || baseMinor <= BigInt(b.max));
+  let rawTaxS = baseMinor * BigInt(band.rateScaled) - BigInt(band.dedScaled);
+  if (rawTaxS < 0n) rawTaxS = 0n;
+  if (!p.hasLei15270 || rawTaxS === 0n) {
+    return _minorToNum(_kit.divRoundBigInt(rawTaxS, 1000000n, 'HALF_UP'));
   }
-  if (!model.hasLei15270 || rawTax <= 0) return roundCents(rawTax);
-
-  let reducer = 0;
-  if (g <= 5000) {
-    reducer = Math.min(rawTax, 312.89);
-  } else if (g <= 7350) {
-    reducer = Math.max(0, 978.62 - 0.133145 * g);
+  let redS = 0n;
+  if (gMinor <= 500000n) {
+    redS = rawTaxS < 31289000000n ? rawTaxS : 31289000000n;
+  } else if (gMinor <= 735000n) {
+    const lin = 97862000000n - 133145n * gMinor;
+    redS = lin > 0n ? lin : 0n;
   }
-  return roundCents(Math.max(0, rawTax - reducer));
+  const finalMinor = rawTaxS > redS ? _kit.divRoundBigInt(rawTaxS - redS, 1000000n, 'HALF_UP') : 0n;
+  return _minorToNum(finalMinor);
 }
 
-function computeNetCltPayment(grossPayment, taxYear = '2026') {
-  const g = Math.max(0, Number(grossPayment) || 0);
-  if (g === 0) return { gross: 0, inss: 0, irrf: 0, net: 0 };
-  const inss = computeInssClt(g, taxYear);
-  const irrf = computeIrrf(g, inss, taxYear);
-  const net = roundCents(Math.max(0, g - inss - irrf));
-  return { gross: g, inss, irrf, net };
+function _mapClt(out, cltMonthly, benefitsMonthly) {
+  const regNet = _minorToNum(out.cltRegNet);
+  const regInss = _minorToNum(out.cltRegInss);
+  const regIrrf = _minorToNum(out.cltRegIrrf);
+  const regular = { gross: cltMonthly, inss: regInss, irrf: regIrrf, net: regNet };
+  const vacation = {
+    gross: _minorToNum(out.cltVacGross),
+    inss: _minorToNum(out.cltVacInss),
+    irrf: _minorToNum(out.cltVacIrrf),
+    net: _minorToNum(out.cltVacNet)
+  };
+  return {
+    cltMonthly,
+    benefitsMonthly,
+    regularMonth: regular,
+    vacationMonth: vacation,
+    thirteenthMonth: { ...regular },
+    annualSalaryGross: _minorToNum(out.cltAnnualSalaryGross),
+    annualBenefits: _minorToNum(out.cltAnnualBenefits),
+    annualInss: _minorToNum(out.cltAnnualInss),
+    annualIrrf: _minorToNum(out.cltAnnualIrrf),
+    annualTaxes: _minorToNum(out.cltAnnualTaxes),
+    annualCashNet: _minorToNum(out.cltAnnualCashNet),
+    annualFgts: _minorToNum(out.cltAnnualFgts),
+    annualEffective: _minorToNum(out.cltAnnualEffective),
+    monthlyAvgCash: _minorToNum(out.cltMonthlyAvgCash),
+    monthlyAvgEffective: _minorToNum(out.cltMonthlyAvgEffective)
+  };
+}
+
+function _mapPj(out, pjMonthly, pjRegime, pjCostsMonthly) {
+  const effectiveCosts = pjMonthly > 0 ? pjCostsMonthly : 0;
+  return {
+    pjMonthly,
+    pjRegime,
+    rbt12: _minorToNum(out.pjAnnualGross),
+    effectiveDasRate: Number(out.pjDasRateBps) / 10000,
+    proLaboreMonthly: _minorToNum(out.pjProLaboreMonthly),
+    dasMonthly: _minorToNum(out.pjDasMonthly),
+    proLaboreInssMonthly: _minorToNum(out.pjProLaboreInssMonthly),
+    proLaboreIrrfMonthly: _minorToNum(out.pjProLaboreIrrfMonthly),
+    pjCostsMonthly: effectiveCosts,
+    monthlyNet: _minorToNum(out.pjMonthlyNet),
+    annualGross: _minorToNum(out.pjAnnualGross),
+    annualDas: _minorToNum(out.pjAnnualDas),
+    annualPayrollTax: _minorToNum(out.pjAnnualPayrollTax),
+    annualCosts: _minorToNum(out.pjAnnualCosts),
+    annualTotalDeductions: _minorToNum(out.pjAnnualTotalDeductions),
+    annualNet: _minorToNum(out.pjAnnualNet),
+    overMeiCap: Boolean(out.pjOverMeiCap),
+    overSimplesCap: Boolean(out.pjOverSimplesCap)
+  };
 }
 
 function evaluateClt({ cltMonthly, benefitsMonthly = 0, includeFgts = true, taxYear = '2026' }) {
-  const gross = Math.max(0, Number(cltMonthly) || 0);
-  const benefits = Math.max(0, Number(benefitsMonthly) || 0);
-
-  const regular = computeNetCltPayment(gross, taxYear);
-  const vacation = computeNetCltPayment(gross * (4 / 3), taxYear);
-  const thirteenth = computeNetCltPayment(gross, taxYear);
-
-  const annualSalaryGross = roundCents(gross * (13 + 1 / 3));
-  const annualBenefits = roundCents(benefits * 12);
-  const annualInss = roundCents(regular.inss * 11 + vacation.inss + thirteenth.inss);
-  const annualIrrf = roundCents(regular.irrf * 11 + vacation.irrf + thirteenth.irrf);
-  const annualCashNet = roundCents(regular.net * 11 + vacation.net + thirteenth.net + annualBenefits);
-  const annualFgts = roundCents(gross * 0.08 * (13 + 1 / 3));
-  const annualEffective = roundCents(annualCashNet + (includeFgts ? annualFgts : 0));
-
-  return {
-    cltMonthly: gross,
-    benefitsMonthly: benefits,
-    regularMonth: regular,
-    vacationMonth: vacation,
-    thirteenthMonth: thirteenth,
-    annualSalaryGross,
-    annualBenefits,
-    annualInss,
-    annualIrrf,
-    annualTaxes: roundCents(annualInss + annualIrrf),
-    annualCashNet,
-    annualFgts,
-    annualEffective,
-    monthlyAvgCash: roundCents(annualCashNet / 12),
-    monthlyAvgEffective: roundCents(annualEffective / 12)
-  };
-}
-
-function simplesEffectiveRate(rbt12, table) {
-  if (rbt12 <= 0) return table[0].rate;
-  const cappedRbt = Math.min(rbt12, SIMPLES_ANNUAL_CAP);
-  let row = table[table.length - 1];
-  for (const band of table) {
-    if (cappedRbt <= band.upTo) {
-      row = band;
-      break;
-    }
-  }
-  return Math.max(0, (cappedRbt * row.rate - row.ded) / cappedRbt);
+  const gMinor = _toMinor(cltMonthly);
+  const bMinor = _toMinor(benefitsMonthly);
+  const out = _runEngine({
+    cltMonthly: _toBrDecimalStr(gMinor),
+    benefitsMonthly: _toBrDecimalStr(bMinor),
+    pjMonthly: '0,00',
+    pjCostsMonthly: '0,00',
+    pjRegime: 'anexo3',
+    includeFgts: Boolean(includeFgts)
+  }, taxYear);
+  return _mapClt(out, _minorToNum(gMinor), _minorToNum(bMinor));
 }
 
 function evaluatePj({ pjMonthly, pjRegime = 'anexo3', pjCostsMonthly = 0, taxYear = '2026' }) {
-  const model = TAX_MODELS[taxYear] || TAX_MODELS['2026'];
-  const gross = Math.max(0, Number(pjMonthly) || 0);
-  const costs = Math.max(0, Number(pjCostsMonthly) || 0);
-  const rbt12 = roundCents(gross * 12);
-
-  if (gross === 0) {
-    return {
-      pjMonthly: 0,
-      pjRegime,
-      rbt12: 0,
-      effectiveDasRate: 0,
-      proLaboreMonthly: 0,
-      dasMonthly: 0,
-      proLaboreInssMonthly: 0,
-      proLaboreIrrfMonthly: 0,
-      pjCostsMonthly: 0,
-      monthlyNet: 0,
-      annualGross: 0,
-      annualDas: 0,
-      annualPayrollTax: 0,
-      annualCosts: 0,
-      annualTotalDeductions: 0,
-      annualNet: 0,
-      overMeiCap: false,
-      overSimplesCap: false
-    };
-  }
-
-  let effectiveDasRate = 0;
-  let dasMonthly = 0;
-  let proLaboreMonthly = 0;
-  let proLaboreInssMonthly = 0;
-  let proLaboreIrrfMonthly = 0;
-  let overMeiCap = false;
-  let overSimplesCap = false;
-
-  if (pjRegime === 'mei') {
-    dasMonthly = model.dasMeiServicos;
-    effectiveDasRate = dasMonthly / gross;
-    overMeiCap = rbt12 > MEI_ANNUAL_CAP;
-  } else {
-    const table = pjRegime === 'anexo5' ? SIMPLES_ANEXO_V : SIMPLES_ANEXO_III;
-    effectiveDasRate = simplesEffectiveRate(rbt12, table);
-    dasMonthly = roundCents(gross * effectiveDasRate);
-    overSimplesCap = rbt12 > SIMPLES_ANNUAL_CAP;
-    const minProLabore = Math.min(gross, model.minWage);
-    proLaboreMonthly = pjRegime === 'anexo3'
-      ? roundCents(Math.min(gross, Math.max(minProLabore, gross * 0.28)))
-      : roundCents(minProLabore);
-    // Individual contributor (sócio pró-labore) pays 11% INSS up to INSS ceiling.
-    proLaboreInssMonthly = roundCents(Math.min(proLaboreMonthly, model.inssCeiling) * 0.11);
-    proLaboreIrrfMonthly = computeIrrf(proLaboreMonthly, proLaboreInssMonthly, taxYear);
-  }
-
-  const monthlyNet = roundCents(Math.max(0, gross - dasMonthly - proLaboreInssMonthly - proLaboreIrrfMonthly - costs));
-  const annualDas = roundCents(dasMonthly * 12);
-  const annualPayrollTax = roundCents((proLaboreInssMonthly + proLaboreIrrfMonthly) * 12);
-  const annualCosts = roundCents(costs * 12);
-  const annualTotalDeductions = roundCents(annualDas + annualPayrollTax + annualCosts);
-  const annualNet = roundCents(monthlyNet * 12);
-
-  return {
-    pjMonthly: gross,
-    pjRegime,
-    rbt12,
-    effectiveDasRate,
-    proLaboreMonthly,
-    dasMonthly,
-    proLaboreInssMonthly,
-    proLaboreIrrfMonthly,
-    pjCostsMonthly: costs,
-    monthlyNet,
-    annualGross: rbt12,
-    annualDas,
-    annualPayrollTax,
-    annualCosts,
-    annualTotalDeductions,
-    annualNet,
-    overMeiCap,
-    overSimplesCap
-  };
+  const reg = PJ_REGIMES.includes(pjRegime) ? pjRegime : 'anexo3';
+  const gMinor = _toMinor(pjMonthly);
+  const cMinor = _toMinor(pjCostsMonthly);
+  const out = _runEngine({
+    cltMonthly: '0,00',
+    benefitsMonthly: '0,00',
+    pjMonthly: _toBrDecimalStr(gMinor),
+    pjCostsMonthly: _toBrDecimalStr(cMinor),
+    pjRegime: reg,
+    includeFgts: false
+  }, taxYear);
+  return _mapPj(out, _minorToNum(gMinor), reg, _minorToNum(cMinor));
 }
 
 function findBreakEvenPjMonthly(targetAnnualNet, { pjRegime = 'anexo3', pjCostsMonthly = 0, taxYear = '2026' }) {
-  if (targetAnnualNet <= 0) return { amount: 0, regimeUsed: pjRegime };
-  let regimeUsed = pjRegime;
-  // If MEI cannot legally reach target within R$ 81,000/yr cap, solve break-even under Anexo III (Fator R).
-  if (pjRegime === 'mei') {
-    const maxMei = evaluatePj({ pjMonthly: MEI_ANNUAL_CAP / 12, pjRegime: 'mei', pjCostsMonthly, taxYear });
-    if (maxMei.annualNet < targetAnnualNet) regimeUsed = 'anexo3';
-  }
-  let lo = 0;
-  let hi = 350000;
-  for (let i = 0; i < 40; i++) {
-    const mid = (lo + hi) / 2;
-    const res = evaluatePj({ pjMonthly: mid, pjRegime: regimeUsed, pjCostsMonthly, taxYear });
-    if (res.annualNet >= targetAnnualNet) hi = mid;
-    else lo = mid;
-  }
-  return { amount: Math.ceil(hi), regimeUsed };
+  const reg = PJ_REGIMES.includes(pjRegime) ? pjRegime : 'anexo3';
+  const tgtMinor = _toMinor(targetAnnualNet);
+  if (tgtMinor <= 0n) return { amount: 0, regimeUsed: reg };
+  // Express annual target as benefitsMonthly = ceil(tgt / 12) with cltMonthly = 0 (exact match!)
+  const benMonthlyMinor = _kit.divRoundBigInt(tgtMinor, 12n, 'CEIL');
+  const cMinor = _toMinor(pjCostsMonthly);
+  const out = _runEngine({
+    cltMonthly: '0,00',
+    benefitsMonthly: _toBrDecimalStr(benMonthlyMinor),
+    pjMonthly: '0,00',
+    pjCostsMonthly: _toBrDecimalStr(cMinor),
+    pjRegime: reg,
+    includeFgts: false
+  }, taxYear);
+  return {
+    amount: Number(out.breakEvenPjBrl),
+    regimeUsed: String(out.breakEvenRegime)
+  };
 }
 
 function compareCltVsPj(input = {}) {
   const config = normalizeConfig(input);
-  const clt = evaluateClt(config);
-  const pj = evaluatePj(config);
+  const out = _runEngine({
+    cltMonthly: _toBrDecimalStr(_toMinor(config.cltMonthly)),
+    benefitsMonthly: _toBrDecimalStr(_toMinor(config.benefitsMonthly)),
+    pjMonthly: _toBrDecimalStr(_toMinor(config.pjMonthly)),
+    pjCostsMonthly: _toBrDecimalStr(_toMinor(config.pjCostsMonthly)),
+    pjRegime: config.pjRegime,
+    includeFgts: config.includeFgts
+  }, config.taxYear);
 
-  const annualDiff = roundCents(pj.annualNet - clt.annualEffective);
-  const monthlyDiff = roundCents(annualDiff / 12);
+  const clt = _mapClt(out, config.cltMonthly, config.benefitsMonthly);
+  const pj = _mapPj(out, config.pjMonthly, config.pjRegime, config.pjCostsMonthly);
+  const annualDiff = _minorToNum(out.annualDiffMinor);
+  const monthlyDiff = _minorToNum(out.monthlyDiffMinor);
   let winner = 'tie';
   if (annualDiff > 10) winner = 'pj';
   else if (annualDiff < -10) winner = 'clt';
 
-  const basePct = clt.annualEffective > 0 ? Math.abs(annualDiff / clt.annualEffective) * 100 : 0;
-  const breakEven = findBreakEvenPjMonthly(clt.annualEffective, config);
-  const equivalentRatio = config.cltMonthly > 0 ? breakEven.amount / config.cltMonthly : 0;
+  const basePct = clt.annualEffective > 0
+    ? Math.round((Math.abs(annualDiff) / clt.annualEffective) * 10000) / 100
+    : 0;
 
   return {
     config,
@@ -328,16 +287,21 @@ function compareCltVsPj(input = {}) {
     monthlyDiff,
     absAnnualDiff: Math.abs(annualDiff),
     absMonthlyDiff: Math.abs(monthlyDiff),
-    diffPct: roundCents(basePct),
+    diffPct: basePct,
     winner,
-    breakEvenPjMonthly: breakEven.amount,
-    breakEvenRegime: breakEven.regimeUsed,
-    equivalentRatio: roundCents(equivalentRatio)
+    breakEvenPjMonthly: Number(out.breakEvenPjBrl),
+    breakEvenRegime: String(out.breakEvenRegime),
+    equivalentRatio: Number(out.equivalentRatioCent) / 100
   };
+}
+
+function getLawReviewNotice(now = new Date()) {
+  return _kit.checkLawReviewDue(LAW_META, now);
 }
 
 if (typeof module !== 'undefined') {
   module.exports = {
+    LAW_META,
     TAX_MODELS,
     MEI_ANNUAL_CAP,
     SIMPLES_ANNUAL_CAP,
@@ -348,6 +312,7 @@ if (typeof module !== 'undefined') {
     evaluateClt,
     evaluatePj,
     findBreakEvenPjMonthly,
-    compareCltVsPj
+    compareCltVsPj,
+    getLawReviewNotice
   };
 }

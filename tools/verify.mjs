@@ -396,3 +396,38 @@ test('interactive controls with ids in index.html are wired in scripts', () => {
     assert.ok(wired, `Orphan <${tag} id="${id}"> in index.html is never referenced by any script`);
   }
 });
+
+test('calculator-kit migration: LAW_META, reviewDue banner, exact HALF_UP, zero-CLT ratio guard, and storage round-trip', () => {
+  assert.equal(calc.LAW_META.region, 'BR');
+  assert.equal(calc.LAW_META.taxYear, '2026');
+  assert.equal(calc.LAW_META.effectiveFrom, '2026-01-01');
+  assert.equal(calc.LAW_META.reviewDue, '2027-01-15');
+  assert.ok(calc.LAW_META.officialUrl.startsWith('https://'));
+
+  assert.equal(calc.getLawReviewNotice(new Date('2026-12-31T12:00:00Z')).due, false);
+  assert.equal(calc.getLawReviewNotice(new Date('2027-01-20T12:00:00Z')).due, true);
+
+  // Exact BigInt HALF_UP fixes IEEE-754 float glitch at 2026 minimum wage (1621 * 0.075 = 121.575 -> 121.58)
+  assert.equal(calc.computeInssClt(1621, '2026'), 121.58);
+
+  // BR-CLT-VS-PJ-P2-001: zero CLT salary keeps break-even amount and sets ratio to 0 (rendered as "—")
+  const zeroClt = calc.compareCltVsPj({ cltMonthly: 0, benefitsMonthly: 1200, pjMonthly: 12000, pjCostsMonthly: 200, pjRegime: 'anexo3', includeFgts: true, taxYear: '2026' });
+  assert.equal(zeroClt.breakEvenPjMonthly, 1680);
+  assert.equal(zeroClt.equivalentRatio, 0);
+
+  // calc-kit.js & calc-descriptor.js bundled in index.html, sw.js, and offline.html
+  assert.ok(read('index.html').includes('./calc-kit.js'));
+  assert.ok(read('index.html').includes('./calc-descriptor.js'));
+  assert.ok(read('sw.js').includes("'./calc-kit.js'"));
+  assert.ok(read('sw.js').includes("'./calc-descriptor.js'"));
+  assert.ok(read('offline.html').includes('CalculatorKit'));
+  assert.ok(read('offline.html').includes('CalculatorDescriptor'));
+
+  // Non-destructive legacy br-clt-vs-pj.state.v1 round-trip compatibility
+  const legacySaved = { cltMonthly: 55000, benefitsMonthly: 900, pjMonthly: 65000, pjCostsMonthly: 250, pjRegime: 'anexo5', includeFgts: false, taxYear: '2025', schemaVersion: 1 };
+  const norm = calc.normalizeConfig(legacySaved);
+  assert.equal(norm.cltMonthly, 55000);
+  assert.equal(norm.pjRegime, 'anexo5');
+  assert.equal(norm.includeFgts, false);
+  assert.equal(norm.taxYear, '2025');
+});

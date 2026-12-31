@@ -20,10 +20,11 @@ const messages = {
     "fgtsSubOn": "includes +{amount} FGTS (8%)",
     "fgtsSubOff": "cash only (+{amount} FGTS excl.)",
     "pjTaxSub": "effective tax {pct}% (DAS + INSS/IR)",
-    "breakEvenLine": "Break-even PJ invoice: {pj}/mo ({ratio}x CLT gross)",
+    "breakEvenLine": "Break-even PJ invoice: {pj}/mo ({ratio} CLT gross)",
     "breakEvenFallbackNote": "Break-even solved in {regime} (exceeds R$ 81k/yr MEI cap)",
     "meiCapWarn": "Exceeds MEI R$ 81,000/yr cap — Simples Nacional required",
     "simplesCapWarn": "Exceeds Simples Nacional R$ 4.8M/yr cap",
+    "lawReviewDueWarn": "Tax table review due ({date}) — calculator remains open; verify current-year rates.",
     "cltGrossLabel": "CLT Monthly Gross (R$)",
     "pjGrossLabel": "PJ Monthly Invoice (R$)",
     "regimeLabel": "PJ Tax Regime",
@@ -86,7 +87,7 @@ const messages = {
     "latest": "Already up to date.",
     "updated": "Update saved. It will apply next time you open the app.",
     "updateFailed": "Update failed. Try again when online.",
-    "shareSummary": "BR CLT vs PJ ({year})\nCLT: {cltGross}/mo + {benefits} VR/VA → {cltNet}/yr\nPJ ({regime}): {pjGross}/mo → {pjNet}/yr\nResult: {winner}\nBreak-even PJ: {breakEven}/mo ({ratio}x CLT)"
+    "shareSummary": "BR CLT vs PJ ({year})\nCLT: {cltGross}/mo + {benefits} VR/VA → {cltNet}/yr\nPJ ({regime}): {pjGross}/mo → {pjNet}/yr\nResult: {winner}\nBreak-even PJ: {breakEven}/mo ({ratio} CLT)"
   },
   "pt": {
     "name": "Português",
@@ -105,10 +106,11 @@ const messages = {
     "fgtsSubOn": "inclui +{amount} de FGTS (8%)",
     "fgtsSubOff": "só dinheiro (+{amount} FGTS fora)",
     "pjTaxSub": "carga efetiva {pct}% (DAS + INSS/IR)",
-    "breakEvenLine": "PJ equivalente ao CLT: {pj}/mês ({ratio}x bruto CLT)",
+    "breakEvenLine": "PJ equivalente ao CLT: {pj}/mês ({ratio} bruto CLT)",
     "breakEvenFallbackNote": "Equilíbrio calculado no {regime} (excede teto MEI R$ 81 mil/ano)",
     "meiCapWarn": "Excede teto MEI de R$ 81.000/ano — exige Simples Nacional",
     "simplesCapWarn": "Excede limite de R$ 4,8 mi/ano do Simples Nacional",
+    "lawReviewDueWarn": "Revisão da tabela tributária pendente ({date}) — cálculo mantido aberto; confira alíquotas atuais.",
     "cltGrossLabel": "Salário Bruto CLT (R$/mês)",
     "pjGrossLabel": "Faturamento PJ (R$/mês)",
     "regimeLabel": "Regime Tributário PJ",
@@ -171,7 +173,7 @@ const messages = {
     "latest": "Você já tem a versão mais recente.",
     "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
     "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente.",
-    "shareSummary": "CLT vs PJ Brasil ({year})\nCLT: {cltGross}/mês + {benefits} benefícios → {cltNet}/ano\nPJ ({regime}): {pjGross}/mês → {pjNet}/ano\nResultado: {winner}\nPJ equivalente: {breakEven}/mês ({ratio}x CLT)"
+    "shareSummary": "CLT vs PJ Brasil ({year})\nCLT: {cltGross}/mês + {benefits} benefícios → {cltNet}/ano\nPJ ({regime}): {pjGross}/mês → {pjNet}/ano\nResultado: {winner}\nPJ equivalente: {breakEven}/mês ({ratio} CLT)"
   }
 };
 

@@ -262,6 +262,17 @@ function render() {
     warnPill.hidden = true;
   }
 
+  const lawWarn = el('lawReviewWarn');
+  if (lawWarn && typeof getLawReviewNotice === 'function') {
+    const notice = getLawReviewNotice(new Date());
+    if (notice.due) {
+      lawWarn.textContent = t.lawReviewDueWarn.replace('{date}', LAW_META.reviewDue);
+      lawWarn.hidden = false;
+    } else {
+      lawWarn.hidden = true;
+    }
+  }
+
   const cltCol = document.querySelector('[data-side="clt"]');
   const pjCol = document.querySelector('[data-side="pj"]');
   if (cltCol) cltCol.dataset.active = String(result.winner === 'clt');
@@ -281,7 +292,7 @@ function render() {
 
   el('breakEvenLine').textContent = t.breakEvenLine
     .replace('{pj}', formatBrl(result.breakEvenPjMonthly))
-    .replace('{ratio}', result.equivalentRatio.toFixed(2));
+    .replace('{ratio}', result.equivalentRatio > 0 ? result.equivalentRatio.toFixed(2) + "x" : "—");
 
   const beNote = el('breakEvenNote');
   if (result.breakEvenRegime !== state.pjRegime) {
@@ -311,8 +322,8 @@ function render() {
   syncInput('pjGross', state.pjMonthly);
   syncInput('benefits', state.benefitsMonthly);
   syncInput('pjCosts', state.pjCostsMonthly);
-  el('cltRange').value = String(Math.min(40000, Math.max(1621, state.cltMonthly)));
-  el('pjRange').value = String(Math.min(60000, Math.max(1621, state.pjMonthly)));
+  syncAmountRange(el('cltRange'), state.cltMonthly, 1621, 40000, 250);
+  syncAmountRange(el('pjRange'), state.pjMonthly, 1621, 60000, 250);
 
   // Breakdown cells
   el('bdCltCash').textContent = formatBrl(clt.annualCashNet);
@@ -380,7 +391,7 @@ el('share').onclick = async () => {
     .replace('{pjNet}', formatBrl(res.pj.annualNet))
     .replace('{winner}', el('winnerPill').textContent)
     .replace('{breakEven}', formatBrl(res.breakEvenPjMonthly))
-    .replace('{ratio}', res.equivalentRatio.toFixed(2));
+    .replace('{ratio}', res.equivalentRatio > 0 ? res.equivalentRatio.toFixed(2) + "x" : "—");
   const url = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : '';
   const fullText = url ? `${summary}\n${url}` : summary;
 
@@ -456,3 +467,17 @@ window.addEventListener('unhandledrejection', () => {
 });
 
 translate();
+
+// Anchor the original step at the accepted amount. Keep the window while
+// dragging so the opposite arrow can return to the starting amount.
+function syncAmountRange(range, value, low, high, step) {
+  const ticks = n => Math.floor(n / step + 1e-8);
+  const offset = (value - Number(range.min)) / step;
+  if (Number(range.step) !== step || value < Number(range.min) ||
+      value > Number(range.max) || Math.abs(offset - Math.round(offset)) > 1e-8) {
+    range.step = String(step);
+    range.min = String(+(value - Math.max(0, ticks(value - low)) * step).toFixed(8));
+    range.max = String(+(value + Math.max(0, ticks(high - value)) * step).toFixed(8));
+  }
+  range.value = String(value);
+}

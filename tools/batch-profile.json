@@ -1,0 +1,59 @@
+{
+  "version": "1.0.0",
+  "sourceVersion": "calculator-kit-1.1.0",
+  "shared": [
+    "calc-kit.js",
+    "tools/calculator-kit/calc-kit.css",
+    "tools/calculator-kit/runtime/json-schema-check.mjs",
+    "tools/calculator-kit/runtime/numeric.mjs",
+    "tools/calculator-kit/runtime/calendar.mjs",
+    "tools/calculator-kit/runtime/guardrails.mjs",
+    "tools/calculator-kit/runtime/primitives.mjs",
+    "tools/calculator-kit/runtime/validate.mjs",
+    "tools/calculator-kit/runtime/engine.mjs",
+    "tools/calculator-kit/runtime/runtime-ui.mjs"
+  ],
+  "artifacts": [
+    "calc-descriptor.js",
+    "tools/calculator-kit/descriptor.json",
+    "tools/calculator-kit/calculator-kit.lock.json",
+    "tools/oracles/index.json"
+  ],
+  "checks": {
+    "amountInput": {
+      "kind": "amount",
+      "basis": "BR-AMOUNT-001: BRL minor cents (digits=2, comma decimal, dot grouping) up to R$ 400,000.00",
+      "regional": true
+    },
+    "cltMonthlyField": {
+      "kind": "field",
+      "basis": "BR-FIELD-CLT-001: Invalid cltMonthly retracts cltAnnualEffective and recovers cleanly",
+      "regional": true
+    },
+    "pjMonthlyField": {
+      "kind": "field",
+      "basis": "BR-FIELD-PJ-001: Invalid pjMonthly retracts pjAnnualNet and recovers cleanly",
+      "regional": true
+    },
+    "meiAnnualCapBoundary": {
+      "kind": "boundary",
+      "basis": "BR-MEI-CAP-81K: MEI annual revenue R$ 81,000 cap (R$ 6,750.00/mo)",
+      "regional": true
+    },
+    "lei15270ExemptionBoundary": {
+      "kind": "boundary",
+      "basis": "BR-LEI15270-5K: Monthly IRPF exemption <= R$ 5,000.00, positive above R$ 5,000.05",
+      "regional": true
+    },
+    "fatorR28ThresholdBoundary": {
+      "kind": "boundary",
+      "basis": "BR-FATOR-R-28: Fator R >= 28% unlocks Anexo III 6% vs Anexo V 15.5%",
+      "regional": true
+    },
+    "annualTaxBurdenCompare": {
+      "kind": "comparison",
+      "basis": "BR-TAX-COMPARE-001: Compares CLT annual taxes vs PJ annual deductions (minCost)",
+      "regional": true
+    }
+  }
+}
